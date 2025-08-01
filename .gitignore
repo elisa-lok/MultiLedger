@@ -1,0 +1,6 @@
+test*
+*.md
+.env
+!README.md
+.vscode
+.kiro
