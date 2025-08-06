@@ -7,9 +7,9 @@ export const useNavigation = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // 页面标题映射
+  // Page title mapping
   const pageTitles = {
-    "/": "仪表板",
+    "/": "Dashboard",
     "/quick-actions": "快速操作",
     "/accounts": "账户管理",
     "/transactions": "交易记录",
@@ -25,9 +25,9 @@ export const useNavigation = () => {
     "/help": "帮助中心",
   };
 
-  // 面包屑导航映射
+  // Breadcrumb navigation mapping
   const breadcrumbMap = {
-    "/": [{ name: "首页", path: "/" }],
+    "/": [{ name: "Home", path: "/" }],
     "/quick-actions": [
       { name: "首页", path: "/" },
       { name: "快速操作", path: "/quick-actions" },
@@ -46,7 +46,7 @@ export const useNavigation = () => {
     ],
   };
 
-  // 更新面包屑导航
+  // Update breadcrumb navigation
   useEffect(() => {
     const currentBreadcrumbs = breadcrumbMap[location.pathname] || [
       { name: "首页", path: "/" },
@@ -55,12 +55,12 @@ export const useNavigation = () => {
     setBreadcrumbs(currentBreadcrumbs);
   }, [location.pathname]);
 
-  // 获取当前页面标题
+  // Get current page title
   const getCurrentPageTitle = () => {
-    return pageTitles[location.pathname] || "未知页面";
+    return pageTitles[location.pathname] || "Unknown Page";
   };
 
-  // 检查路径是否激活
+  // Check if path is active
   const isPathActive = (path) => {
     if (path === "/") {
       return location.pathname === "/";
@@ -68,36 +68,36 @@ export const useNavigation = () => {
     return location.pathname.startsWith(path);
   };
 
-  // 导航到指定路径
+  // Navigate to specified path
   const navigateTo = (path, options = {}) => {
     navigate(path, options);
-    // 在移动端导航后关闭侧边栏
+    // Close sidebar after navigation on mobile
     if (window.innerWidth < 1024) {
       setSidebarOpen(false);
     }
   };
 
-  // 返回上一页
+  // Go back to previous page
   const goBack = () => {
     navigate(-1);
   };
 
-  // 刷新当前页面
+  // Refresh current page
   const refresh = () => {
     window.location.reload();
   };
 
-  // 切换侧边栏状态
+  // Toggle sidebar state
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
 
-  // 关闭侧边栏
+  // Close sidebar
   const closeSidebar = () => {
     setSidebarOpen(false);
   };
 
-  // 监听窗口大小变化，在大屏幕上自动关闭侧边栏
+  // Listen for window resize, auto close sidebar on large screens
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {

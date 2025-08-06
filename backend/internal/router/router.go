@@ -15,40 +15,40 @@ import (
 func Setup(db *gorm.DB, logger utils.Logger) *gin.Engine {
 	r := gin.Default()
 
-	// 中间件
+	// Middleware
 	r.Use(middleware.CORS())
 	r.Use(utils.RequestIDMiddleware())
 	r.Use(utils.LoggerMiddleware(logger))
 	r.Use(utils.RecoveryMiddleware(logger))
 	r.Use(utils.ErrorHandlerMiddleware(logger))
 
-	// 健康检查
+	// Health check
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
 
-	// 调试路由 - 列出所有路由
+	// Debug route - list all routes
 	r.GET("/debug/routes", func(c *gin.Context) {
 		routes := r.Routes()
 		c.JSON(200, gin.H{"routes": routes})
 	})
 
-	// 初始化认证服务和路由
-	jwtManager := utils.NewJWTManager("your-secret-key", 24*time.Hour) // TODO: 从配置中获取密钥
-	cryptoManager := utils.NewCryptoManager("your-crypto-key")         // TODO: 从配置中获取密钥
+	// Initialize authentication service and routes
+	jwtManager := utils.NewJWTManager("your-secret-key", 24*time.Hour) // TODO: Get key from config
+	cryptoManager := utils.NewCryptoManager("your-crypto-key")         // TODO: Get key from config
 	authService := services.NewAuthService(db, jwtManager, cryptoManager)
 	routes.SetupAuthRoutes(r, authService)
 
-	// 初始化服务
+	// Initialize services
 	accountService := services.NewAccountService(db)
 	transactionService := services.NewTransactionService(db)
 	categoryService := services.NewCategoryService(db)
 	memberService := services.NewMemberService(db)
 
-	// API路由组
+	// API route group
 	api := r.Group("/api")
 	{
-		// 账户相关路由
+		// Account related routes
 		accounts := api.Group("/accounts")
 		accounts.Use(middleware.AuthMiddleware(authService))
 		{
@@ -64,7 +64,7 @@ func Setup(db *gorm.DB, logger utils.Logger) *gin.Engine {
 			accounts.POST("/transfer", accountHandler.Transfer)
 		}
 
-		// 交易相关路由
+		// Transaction related routes
 		transactions := api.Group("/transactions")
 		transactions.Use(middleware.AuthMiddleware(authService))
 		{
@@ -78,7 +78,7 @@ func Setup(db *gorm.DB, logger utils.Logger) *gin.Engine {
 			transactions.POST("/refund", transactionHandler.Refund)
 		}
 
-		// 分类相关路由
+		// Category related routes
 		categories := api.Group("/categories")
 		{
 			categoryHandler := handlers.NewCategoryHandler(categoryService)
@@ -89,7 +89,7 @@ func Setup(db *gorm.DB, logger utils.Logger) *gin.Engine {
 			categories.DELETE("/:id", categoryHandler.DeleteCategory)
 		}
 
-		// 成员相关路由
+		// Member related routes
 		members := api.Group("/members")
 		members.Use(middleware.AuthMiddleware(authService))
 		{
@@ -101,7 +101,7 @@ func Setup(db *gorm.DB, logger utils.Logger) *gin.Engine {
 			members.DELETE("/:id", memberHandler.DeleteMember)
 		}
 
-		// 汇率相关路由
+		// Exchange rate related routes
 		exchangeRates := api.Group("/exchange-rates")
 		{
 			exchangeRateHandler := handlers.NewExchangeRateHandler(db)
@@ -119,7 +119,7 @@ func Setup(db *gorm.DB, logger utils.Logger) *gin.Engine {
 			exchangeRates.DELETE("/cleanup", exchangeRateHandler.CleanupOldRates)
 		}
 
-		// 统计相关路由
+		// Statistics related routes
 		statistics := api.Group("/statistics")
 		{
 			statisticsHandler := handlers.NewStatisticsHandler(db)
@@ -129,7 +129,7 @@ func Setup(db *gorm.DB, logger utils.Logger) *gin.Engine {
 			statistics.GET("/currencies", statisticsHandler.GetCurrencyStats)
 		}
 
-		// 错误处理和日志相关路由
+		// Error handling and logging related routes
 		errors := api.Group("/errors")
 		{
 			errorHandler := handlers.NewErrorHandler(logger)
@@ -137,21 +137,21 @@ func Setup(db *gorm.DB, logger utils.Logger) *gin.Engine {
 			errors.GET("/stats", errorHandler.GetErrorStats)
 		}
 
-		// 日志相关路由
+		// Logging related routes
 		logs := api.Group("/logs")
 		{
 			errorHandler := handlers.NewErrorHandler(logger)
 			logs.POST("", errorHandler.ReceiveLogs)
 		}
 
-		// 系统健康检查
+		// System health check
 		system := api.Group("/system")
 		{
 			errorHandler := handlers.NewErrorHandler(logger)
 			system.GET("/health", errorHandler.HealthCheck)
 		}
 
-		// 监控相关路由
+		// Monitoring related routes
 		monitoring := api.Group("/monitoring")
 		{
 			monitoringHandler := handlers.NewMonitoringHandler(logger)

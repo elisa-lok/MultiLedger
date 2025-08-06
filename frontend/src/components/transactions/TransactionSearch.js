@@ -30,7 +30,7 @@ const TransactionSearch = ({
 
   // 交易类型选项
   const transactionTypeOptions = [
-    { value: "", label: "所有类型" },
+    { value: "", label: t("transactions.filters.allTypes", "所有类型") },
     { value: "income", label: "收入" },
     { value: "expense", label: "支出" },
     { value: "transfer", label: "转账" },
@@ -38,7 +38,7 @@ const TransactionSearch = ({
 
   // 常用分类选项
   const categoryOptions = [
-    { value: "", label: "所有分类" },
+    { value: "", label: t("transactions.filters.allCategories", "所有分类") },
     { value: "餐饮", label: "餐饮" },
     { value: "交通", label: "交通" },
     { value: "购物", label: "购物" },

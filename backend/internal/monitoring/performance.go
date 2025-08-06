@@ -9,7 +9,7 @@ import (
 	"multi-currency-accounting/internal/utils"
 )
 
-// Metric 指标接口
+// Metric metrics interface
 type Metric interface {
 	Name() string
 	Value() interface{}
@@ -17,7 +17,7 @@ type Metric interface {
 	Timestamp() time.Time
 }
 
-// Counter 计数器指标
+// Counter counter metric
 type Counter struct {
 	name      string
 	value     int64
@@ -26,7 +26,7 @@ type Counter struct {
 	mutex     sync.RWMutex
 }
 
-// NewCounter 创建计数器
+// NewCounter create counter
 func NewCounter(name string, labels map[string]string) *Counter {
 	return &Counter{
 		name:      name,
@@ -59,7 +59,7 @@ func (c *Counter) Add(delta int64) {
 	c.timestamp = time.Now()
 }
 
-// Gauge 仪表指标
+// Gauge gauge metric
 type Gauge struct {
 	name      string
 	value     float64
@@ -68,7 +68,7 @@ type Gauge struct {
 	mutex     sync.RWMutex
 }
 
-// NewGauge 创建仪表
+// NewGauge create gauge
 func NewGauge(name string, labels map[string]string) *Gauge {
 	return &Gauge{
 		name:      name,
@@ -115,7 +115,7 @@ func (g *Gauge) Add(delta float64) {
 	g.timestamp = time.Now()
 }
 
-// Histogram 直方图指标
+// Histogram histogram metric
 type Histogram struct {
 	name      string
 	buckets   []float64
@@ -127,7 +127,7 @@ type Histogram struct {
 	mutex     sync.RWMutex
 }
 
-// NewHistogram 创建直方图
+// NewHistogram create histogram
 func NewHistogram(name string, buckets []float64, labels map[string]string) *Histogram {
 	return &Histogram{
 		name:      name,
@@ -161,14 +161,14 @@ func (h *Histogram) Observe(value float64) {
 	h.sum += value
 	h.count++
 
-	// 找到对应的桶
+	// Find corresponding bucket
 	for i, bucket := range h.buckets {
 		if value <= bucket {
 			h.counts[i]++
 			break
 		}
 	}
-	// 如果超过所有桶，放入最后一个桶
+	// If exceeds all buckets, put in last bucket
 	if value > h.buckets[len(h.buckets)-1] {
 		h.counts[len(h.counts)-1]++
 	}
@@ -176,14 +176,14 @@ func (h *Histogram) Observe(value float64) {
 	h.timestamp = time.Now()
 }
 
-// MetricsRegistry 指标注册表
+// MetricsRegistry metrics registry
 type MetricsRegistry struct {
 	metrics map[string]Metric
 	mutex   sync.RWMutex
 	logger  utils.Logger
 }
 
-// NewMetricsRegistry 创建指标注册表
+// NewMetricsRegistry create metrics registry
 func NewMetricsRegistry(logger utils.Logger) *MetricsRegistry {
 	return &MetricsRegistry{
 		metrics: make(map[string]Metric),
@@ -191,7 +191,7 @@ func NewMetricsRegistry(logger utils.Logger) *MetricsRegistry {
 	}
 }
 
-// Register 注册指标
+// Register register metric
 func (r *MetricsRegistry) Register(metric Metric) {
 	r.mutex.Lock()
 	defer r.mutex.Unlock()
@@ -203,7 +203,7 @@ func (r *MetricsRegistry) Register(metric Metric) {
 	})
 }
 
-// Get 获取指标
+// Get get metric
 func (r *MetricsRegistry) Get(name string) Metric {
 	r.mutex.RLock()
 	defer r.mutex.RUnlock()
@@ -211,7 +211,7 @@ func (r *MetricsRegistry) Get(name string) Metric {
 	return r.metrics[name]
 }
 
-// GetAll 获取所有指标
+// GetAll get all metrics
 func (r *MetricsRegistry) GetAll() map[string]Metric {
 	r.mutex.RLock()
 	defer r.mutex.RUnlock()
@@ -224,34 +224,34 @@ func (r *MetricsRegistry) GetAll() map[string]Metric {
 	return result
 }
 
-// PerformanceMonitor 性能监控器
+// PerformanceMonitor performance monitor
 type PerformanceMonitor struct {
 	registry *MetricsRegistry
 	logger   utils.Logger
 
-	// 系统指标
+	// System metrics
 	cpuUsage    *Gauge
 	memoryUsage *Gauge
 	goroutines  *Gauge
 
-	// HTTP指标
+	// HTTP metrics
 	httpRequests *Counter
 	httpDuration *Histogram
 	httpErrors   *Counter
 
-	// 数据库指标
+	// Database metrics
 	dbConnections *Gauge
 	dbQueries     *Counter
 	dbDuration    *Histogram
 	dbErrors      *Counter
 
-	// 缓存指标
+	// Cache metrics
 	cacheHits   *Counter
 	cacheMisses *Counter
 	cacheSize   *Gauge
 }
 
-// NewPerformanceMonitor 创建性能监控器
+// NewPerformanceMonitor create performance monitor
 func NewPerformanceMonitor(logger utils.Logger) *PerformanceMonitor {
 	registry := NewMetricsRegistry(logger)
 
@@ -266,21 +266,21 @@ func NewPerformanceMonitor(logger utils.Logger) *PerformanceMonitor {
 	return pm
 }
 
-// initMetrics 初始化指标
+// initMetrics initialize metrics
 func (pm *PerformanceMonitor) initMetrics() {
-	// 系统指标
+	// System metrics
 	pm.cpuUsage = NewGauge("system_cpu_usage", map[string]string{"type": "percentage"})
 	pm.memoryUsage = NewGauge("system_memory_usage", map[string]string{"type": "bytes"})
 	pm.goroutines = NewGauge("system_goroutines", map[string]string{"type": "count"})
 
-	// HTTP指标
+	// HTTP metrics
 	pm.httpRequests = NewCounter("http_requests_total", map[string]string{})
 	pm.httpDuration = NewHistogram("http_request_duration_seconds",
 		[]float64{0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10},
 		map[string]string{})
 	pm.httpErrors = NewCounter("http_errors_total", map[string]string{})
 
-	// 数据库指标
+	// Database metrics
 	pm.dbConnections = NewGauge("db_connections", map[string]string{"type": "active"})
 	pm.dbQueries = NewCounter("db_queries_total", map[string]string{})
 	pm.dbDuration = NewHistogram("db_query_duration_seconds",
@@ -288,12 +288,12 @@ func (pm *PerformanceMonitor) initMetrics() {
 		map[string]string{})
 	pm.dbErrors = NewCounter("db_errors_total", map[string]string{})
 
-	// 缓存指标
+	// Cache metrics
 	pm.cacheHits = NewCounter("cache_hits_total", map[string]string{})
 	pm.cacheMisses = NewCounter("cache_misses_total", map[string]string{})
 	pm.cacheSize = NewGauge("cache_size", map[string]string{"type": "entries"})
 
-	// 注册所有指标
+	// Register all metrics
 	pm.registry.Register(pm.cpuUsage)
 	pm.registry.Register(pm.memoryUsage)
 	pm.registry.Register(pm.goroutines)
@@ -309,7 +309,7 @@ func (pm *PerformanceMonitor) initMetrics() {
 	pm.registry.Register(pm.cacheSize)
 }
 
-// startSystemMetricsCollection 启动系统指标收集
+// startSystemMetricsCollection
 func (pm *PerformanceMonitor) startSystemMetricsCollection() {
 	go func() {
 		ticker := time.NewTicker(30 * time.Second)
@@ -321,14 +321,14 @@ func (pm *PerformanceMonitor) startSystemMetricsCollection() {
 	}()
 }
 
-// collectSystemMetrics 收集系统指标
+// collectSystemMetrics
 func (pm *PerformanceMonitor) collectSystemMetrics() {
-	// 内存使用情况
+	// Memory usage
 	var m runtime.MemStats
 	runtime.ReadMemStats(&m)
 	pm.memoryUsage.Set(float64(m.Alloc))
 
-	// Goroutine数量
+	// Goroutine number
 	pm.goroutines.Set(float64(runtime.NumGoroutine()))
 
 	pm.logger.Debug("System metrics collected", map[string]interface{}{
@@ -337,7 +337,7 @@ func (pm *PerformanceMonitor) collectSystemMetrics() {
 	})
 }
 
-// RecordHTTPRequest 记录HTTP请求
+// RecordHTTPRequest
 func (pm *PerformanceMonitor) RecordHTTPRequest(duration time.Duration, statusCode int) {
 	pm.httpRequests.Inc()
 	pm.httpDuration.Observe(duration.Seconds())
@@ -347,7 +347,7 @@ func (pm *PerformanceMonitor) RecordHTTPRequest(duration time.Duration, statusCo
 	}
 }
 
-// RecordDBQuery 记录数据库查询
+// RecordDBQuery
 func (pm *PerformanceMonitor) RecordDBQuery(duration time.Duration, err error) {
 	pm.dbQueries.Inc()
 	pm.dbDuration.Observe(duration.Seconds())
@@ -357,27 +357,27 @@ func (pm *PerformanceMonitor) RecordDBQuery(duration time.Duration, err error) {
 	}
 }
 
-// RecordCacheHit 记录缓存命中
+// RecordCacheHit
 func (pm *PerformanceMonitor) RecordCacheHit() {
 	pm.cacheHits.Inc()
 }
 
-// RecordCacheMiss 记录缓存未命中
+// RecordCacheMiss
 func (pm *PerformanceMonitor) RecordCacheMiss() {
 	pm.cacheMisses.Inc()
 }
 
-// UpdateCacheSize 更新缓存大小
+// UpdateCacheSize
 func (pm *PerformanceMonitor) UpdateCacheSize(size int) {
 	pm.cacheSize.Set(float64(size))
 }
 
-// UpdateDBConnections 更新数据库连接数
+// UpdateDBConnections
 func (pm *PerformanceMonitor) UpdateDBConnections(count int) {
 	pm.dbConnections.Set(float64(count))
 }
 
-// GetMetrics 获取所有指标
+// GetMetrics
 func (pm *PerformanceMonitor) GetMetrics() map[string]interface{} {
 	metrics := pm.registry.GetAll()
 	result := make(map[string]interface{})
@@ -393,7 +393,7 @@ func (pm *PerformanceMonitor) GetMetrics() map[string]interface{} {
 	return result
 }
 
-// Timer 计时器
+// Timer
 type Timer struct {
 	startTime time.Time
 	name      string
@@ -401,7 +401,7 @@ type Timer struct {
 	monitor   *PerformanceMonitor
 }
 
-// NewTimer 创建计时器
+// NewTimer
 func (pm *PerformanceMonitor) NewTimer(name string, labels map[string]string) *Timer {
 	return &Timer{
 		startTime: time.Now(),
@@ -411,11 +411,10 @@ func (pm *PerformanceMonitor) NewTimer(name string, labels map[string]string) *T
 	}
 }
 
-// Stop 停止计时器
+// Stop Timer
 func (t *Timer) Stop() time.Duration {
 	duration := time.Since(t.startTime)
 
-	// 根据名称记录到相应的指标
 	switch t.name {
 	case "http_request":
 		t.monitor.httpDuration.Observe(duration.Seconds())
@@ -426,20 +425,18 @@ func (t *Timer) Stop() time.Duration {
 	return duration
 }
 
-// 全局性能监控器实例
 var globalPerformanceMonitor *PerformanceMonitor
 
-// InitPerformanceMonitor 初始化全局性能监控器
+// InitPerformanceMonitor
 func InitPerformanceMonitor(logger utils.Logger) {
 	globalPerformanceMonitor = NewPerformanceMonitor(logger)
 }
 
-// GetPerformanceMonitor 获取全局性能监控器
+// GetPerformanceMonitor
 func GetPerformanceMonitor() *PerformanceMonitor {
 	return globalPerformanceMonitor
 }
 
-// 便捷函数
 func RecordHTTPRequest(duration time.Duration, statusCode int) {
 	if globalPerformanceMonitor != nil {
 		globalPerformanceMonitor.RecordHTTPRequest(duration, statusCode)
@@ -471,7 +468,7 @@ func NewTimer(name string, labels map[string]string) *Timer {
 	return &Timer{startTime: time.Now()}
 }
 
-// MiddlewareTimer HTTP中间件计时器
+// MiddlewareTimer
 func MiddlewareTimer() func(c context.Context, next func()) {
 	return func(c context.Context, next func()) {
 		timer := NewTimer("http_request", nil)

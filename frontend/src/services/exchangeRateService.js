@@ -1,11 +1,11 @@
-// 汇率服务
+// Exchange rate service
 const API_BASE_URL =
   process.env.REACT_APP_API_URL || "http://localhost:8080/api";
 
-// 基础货币（用于统计）
+// Base currency (used for statistics)
 const BASE_CURRENCY = "CNY";
 
-// 默认汇率（当API不可用时使用）
+// Default exchange rates (used when API is unavailable)
 const DEFAULT_EXCHANGE_RATES = {
   USD_CNY: 7.2,
   EUR_CNY: 7.8,
@@ -20,30 +20,30 @@ class ExchangeRateService {
   constructor() {
     this.rates = { ...DEFAULT_EXCHANGE_RATES };
     this.lastUpdate = null;
-    this.updateInterval = 60 * 60 * 1000; // 1小时更新一次
+    this.updateInterval = 60 * 60 * 1000; // Update every 1 hour
   }
 
-  // 获取汇率
+  // Get exchange rates
   async getExchangeRates() {
     try {
-      // 检查是否需要更新汇率
+      // Check if rates need to be updated
       if (this.shouldUpdateRates()) {
         await this.fetchLatestRates();
       }
       return this.rates;
     } catch (error) {
-      console.warn("获取汇率失败，使用默认汇率:", error);
+      console.warn("Failed to get exchange rates, using default rates:", error);
       return this.rates;
     }
   }
 
-  // 检查是否需要更新汇率
+  // Check if rates need to be updated
   shouldUpdateRates() {
     if (!this.lastUpdate) return true;
     return Date.now() - this.lastUpdate > this.updateInterval;
   }
 
-  // 从API获取最新汇率
+  // Fetch latest rates from API
   async fetchLatestRates() {
     try {
       const token = localStorage.getItem("token");
@@ -65,11 +65,11 @@ class ExchangeRateService {
         }
       }
     } catch (error) {
-      console.warn("从API获取汇率失败:", error);
+      console.warn("Failed to fetch rates from API:", error);
     }
   }
 
-  // 转换货币
+  // Convert currency
   convertCurrency(amount, fromCurrency, toCurrency = BASE_CURRENCY) {
     if (fromCurrency === toCurrency) {
       return amount;
@@ -82,7 +82,7 @@ class ExchangeRateService {
       return amount * rate;
     }
 
-    // 如果没有直接汇率，尝试通过基础货币转换
+    // If no direct rate, try to convert through base currency
     if (toCurrency === BASE_CURRENCY) {
       const baseRateKey = `${fromCurrency}_${BASE_CURRENCY}`;
       const baseRate = this.rates[baseRateKey];
@@ -91,12 +91,12 @@ class ExchangeRateService {
       }
     }
 
-    // 如果仍然没有找到汇率，返回原金额并警告
-    console.warn(`未找到汇率: ${fromCurrency} -> ${toCurrency}`);
+    // If still no rate found, return original amount with warning
+    console.warn(`Exchange rate not found: ${fromCurrency} -> ${toCurrency}`);
     return amount;
   }
 
-  // 批量转换交易数据
+  // Batch convert transaction data
   convertTransactions(transactions, targetCurrency = BASE_CURRENCY) {
     return transactions.map((transaction) => ({
       ...transaction,
@@ -111,7 +111,7 @@ class ExchangeRateService {
     }));
   }
 
-  // 获取货币符号
+  // Get currency symbol
   getCurrencySymbol(currency) {
     const symbols = {
       CNY: "¥",
@@ -125,7 +125,7 @@ class ExchangeRateService {
     return symbols[currency] || currency;
   }
 
-  // 格式化货币显示
+  // Format currency display
   formatCurrency(amount, currency = BASE_CURRENCY) {
     const symbol = this.getCurrencySymbol(currency);
     return `${symbol}${Number(amount).toLocaleString("zh-CN", {
@@ -135,7 +135,7 @@ class ExchangeRateService {
   }
 }
 
-// 创建单例实例
+// Create singleton instance
 const exchangeRateService = new ExchangeRateService();
 
 export default exchangeRateService;

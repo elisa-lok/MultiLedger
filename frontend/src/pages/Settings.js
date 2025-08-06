@@ -9,7 +9,7 @@ const Settings = () => {
   const [showRestoreModal, setShowRestoreModal] = useState(false);
   const [selectedBackup, setSelectedBackup] = useState(null);
 
-  // 备份选项状态
+  // Backup options state
   const [backupOptions, setBackupOptions] = useState({
     include_users: true,
     include_accounts: true,
@@ -19,7 +19,7 @@ const Settings = () => {
     compress: true,
   });
 
-  // 恢复选项状态
+  // Restore options state
   const [restoreOptions, setRestoreOptions] = useState({
     restore_users: true,
     restore_accounts: true,
@@ -40,7 +40,7 @@ const Settings = () => {
     setTimeout(() => setToast(null), 3000);
   };
 
-  // 获取备份列表
+  // Get backup list
   const fetchBackups = async () => {
     try {
       setLoading(true);
@@ -63,7 +63,7 @@ const Settings = () => {
     }
   };
 
-  // 创建备份
+  // Create backup
   const createBackup = async () => {
     try {
       setLoading(true);
@@ -79,7 +79,7 @@ const Settings = () => {
       if (response.ok) {
         const data = await response.json();
         showToast("备份创建成功", "success");
-        fetchBackups(); // 刷新备份列表
+        fetchBackups(); // Refresh backup list
       } else {
         const error = await response.json();
         throw new Error(error.error || "创建备份失败");
@@ -91,7 +91,7 @@ const Settings = () => {
     }
   };
 
-  // 恢复备份
+  // Restore backup
   const restoreBackup = async () => {
     if (!selectedBackup) return;
 
@@ -124,7 +124,7 @@ const Settings = () => {
     }
   };
 
-  // 下载备份
+  // Download backup
   const downloadBackup = (backup) => {
     const link = document.createElement("a");
     link.href = `/api/backup/download?path=${encodeURIComponent(
@@ -136,7 +136,7 @@ const Settings = () => {
     document.body.removeChild(link);
   };
 
-  // 删除备份
+  // Delete backup
   const deleteBackup = async (backup) => {
     if (!window.confirm("确定要删除这个备份吗？此操作不可恢复。")) {
       return;
@@ -165,7 +165,7 @@ const Settings = () => {
     }
   };
 
-  // 上传备份文件
+  // Upload backup file
   const handleFileUpload = async (event) => {
     const file = event.target.files[0];
     if (!file) return;

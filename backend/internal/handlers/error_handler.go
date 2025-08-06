@@ -9,7 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// ErrorReportRequest 错误报告请求结构
+// ErrorReportRequest error report request structure
 type ErrorReportRequest struct {
 	ID        string                 `json:"id"`
 	Type      string                 `json:"type"`
@@ -26,7 +26,7 @@ type ErrorReportRequest struct {
 	RequestID string                 `json:"requestId,omitempty"`
 }
 
-// LogEntry 日志条目结构
+// LogEntry log entry structure
 type LogEntry struct {
 	ID        string                 `json:"id"`
 	Level     string                 `json:"level"`
@@ -42,24 +42,24 @@ type LogEntry struct {
 	RequestID string                 `json:"requestId,omitempty"`
 }
 
-// LogsRequest 批量日志请求结构
+// LogsRequest batch log request structure
 type LogsRequest struct {
 	Logs []LogEntry `json:"logs"`
 }
 
-// ErrorHandler 错误处理器
+// ErrorHandler error handler
 type ErrorHandler struct {
 	logger utils.Logger
 }
 
-// NewErrorHandler 创建错误处理器
+// NewErrorHandler create error handler
 func NewErrorHandler(logger utils.Logger) *ErrorHandler {
 	return &ErrorHandler{
 		logger: logger,
 	}
 }
 
-// ReportError 报告错误
+// ReportError report error
 func (h *ErrorHandler) ReportError(c *gin.Context) {
 	var req ErrorReportRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -67,7 +67,7 @@ func (h *ErrorHandler) ReportError(c *gin.Context) {
 		return
 	}
 
-	// 获取用户信息
+	// Get user information
 	userID := ""
 	username := ""
 	if uid, exists := c.Get("user_id"); exists {
@@ -77,13 +77,13 @@ func (h *ErrorHandler) ReportError(c *gin.Context) {
 		username = uname.(string)
 	}
 
-	// 获取请求ID
+	// Get request ID
 	requestID := ""
 	if rid, exists := c.Get("request_id"); exists {
 		requestID = rid.(string)
 	}
 
-	// 记录错误报告
+	// Log error report
 	h.logger.WithFields(map[string]interface{}{
 		"error_id":         req.ID,
 		"error_type":       req.Type,
@@ -98,7 +98,7 @@ func (h *ErrorHandler) ReportError(c *gin.Context) {
 		"client_timestamp": req.Timestamp,
 	}).Error("Client error reported: " + req.Message)
 
-	// 如果有堆栈信息，单独记录
+	// If there is stack information, record it separately.
 	if req.Stack != "" {
 		h.logger.WithFields(map[string]interface{}{
 			"error_id": req.ID,
@@ -112,7 +112,7 @@ func (h *ErrorHandler) ReportError(c *gin.Context) {
 	})
 }
 
-// ReceiveLogs 接收前端日志
+// ReceiveLogs receive frontend logs
 func (h *ErrorHandler) ReceiveLogs(c *gin.Context) {
 	var req LogsRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -120,7 +120,7 @@ func (h *ErrorHandler) ReceiveLogs(c *gin.Context) {
 		return
 	}
 
-	// 获取用户信息
+	// get user info
 	userID := ""
 	username := ""
 	if uid, exists := c.Get("user_id"); exists {
@@ -130,13 +130,13 @@ func (h *ErrorHandler) ReceiveLogs(c *gin.Context) {
 		username = uname.(string)
 	}
 
-	// 获取请求ID
+	// get requestID
 	requestID := ""
 	if rid, exists := c.Get("request_id"); exists {
 		requestID = rid.(string)
 	}
 
-	// 处理每个日志条目
+	// Handle logger
 	for _, logEntry := range req.Logs {
 		fields := map[string]interface{}{
 			"log_id":           logEntry.ID,
@@ -151,19 +151,18 @@ func (h *ErrorHandler) ReceiveLogs(c *gin.Context) {
 			"client_timestamp": logEntry.Timestamp,
 		}
 
-		// 如果有客户端请求ID，使用它
 		if logEntry.RequestID != "" {
 			fields["client_request_id"] = logEntry.RequestID
 		}
 
 		loggerEntry := h.logger.WithFields(fields)
 
-		// 如果有错误信息，添加到日志中
+		// If there is error, add to logger
 		if logEntry.Error != "" {
 			loggerEntry = loggerEntry.WithField("client_error", logEntry.Error)
 		}
 
-		// 根据客户端日志级别选择服务器日志级别
+		// Select logEntry level
 		message := "Client log: " + logEntry.Message
 		switch logEntry.Level {
 		case "TRACE", "DEBUG":
@@ -174,7 +173,7 @@ func (h *ErrorHandler) ReceiveLogs(c *gin.Context) {
 			loggerEntry.Warn(message)
 		case "ERROR", "FATAL":
 			loggerEntry.Error(message)
-			// 如果有堆栈信息，单独记录
+			// Record stack info
 			if logEntry.Stack != "" {
 				h.logger.WithFields(map[string]interface{}{
 					"log_id": logEntry.ID,
@@ -193,10 +192,8 @@ func (h *ErrorHandler) ReceiveLogs(c *gin.Context) {
 	})
 }
 
-// GetErrorStats 获取错误统计
+// GetErrorStats get error statistics
 func (h *ErrorHandler) GetErrorStats(c *gin.Context) {
-	// 这里可以实现错误统计逻辑
-	// 例如从日志文件或数据库中统计错误信息
 
 	stats := map[string]interface{}{
 		"total_errors":  0,
@@ -211,7 +208,7 @@ func (h *ErrorHandler) GetErrorStats(c *gin.Context) {
 	})
 }
 
-// HealthCheck 健康检查
+// HealthCheck health check
 func (h *ErrorHandler) HealthCheck(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"success":   true,

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button, Input, Modal, Select } from "../components/common";
 import { useToast } from "../components/Toast";
 
@@ -24,7 +25,7 @@ const accountService = {
     });
     const data = await response.json();
     if (!response.ok) {
-      throw new Error(data.error || "获取账户失败");
+      throw new Error(data.error || "Failed to fetch accounts");
     }
     return data;
   },
@@ -42,7 +43,7 @@ const accountService = {
     });
     const data = await response.json();
     if (!response.ok) {
-      throw new Error(data.error || "创建账户失败");
+      throw new Error(data.error || "Failed to create account");
     }
     return data;
   },
@@ -60,7 +61,7 @@ const accountService = {
     });
     const data = await response.json();
     if (!response.ok) {
-      throw new Error(data.error || "更新账户失败");
+      throw new Error(data.error || "Failed to update account");
     }
     return data;
   },
@@ -77,7 +78,7 @@ const accountService = {
     });
     if (!response.ok) {
       const data = await response.json();
-      throw new Error(data.error || "删除账户失败");
+      throw new Error(data.error || "Failed to delete account");
     }
   },
 
@@ -92,34 +93,47 @@ const accountService = {
     });
     const data = await response.json();
     if (!response.ok) {
-      throw new Error(data.error || "获取账户摘要失败");
+      throw new Error(data.error || "Failed to fetch account summary");
     }
     return data;
   },
 };
 
-// 账户类型配置
-const ACCOUNT_TYPES = {
-  cash: { name: "现金", icon: "💵", color: "blue" },
-  checking: { name: "支票账户", icon: "🏦", color: "green" },
-  savings: { name: "储蓄账户", icon: "💰", color: "yellow" },
-  credit: { name: "信用卡", icon: "💳", color: "purple" },
-  investment: { name: "投资账户", icon: "📈", color: "orange" },
+// 账户类型配置 - 将在组件内部使用国际化
+const ACCOUNT_TYPE_CONFIG = {
+  cash: { icon: "💵", color: "blue" },
+  checking: { icon: "🏦", color: "green" },
+  savings: { icon: "💰", color: "yellow" },
+  credit: { icon: "💳", color: "purple" },
+  investment: { icon: "📈", color: "orange" },
 };
 
-// 货币选项
-const CURRENCIES = [
-  { value: "CNY", label: "人民币 (¥)" },
-  { value: "USD", label: "美元 ($)" },
-  { value: "EUR", label: "欧元 (€)" },
-  { value: "JPY", label: "日元 (¥)" },
-  { value: "GBP", label: "英镑 (£)" },
-  { value: "HKD", label: "港币 (HK$)" },
-  { value: "NZD", label: "纽元 (NZ$)" },
-];
+// 货币选项 - 将在组件内部使用国际化
+const CURRENCY_CODES = ["CNY", "USD", "EUR", "JPY", "GBP", "HKD", "NZD"];
+
+// 获取账户类型名称的工具函数
+const getAccountTypeName = (type, t) => {
+  return t(`accounts.types.${type}`, type);
+};
+
+// 获取货币符号的工具函数
+const getCurrencySymbol = (currency) => {
+  const symbols = {
+    CNY: "¥",
+    USD: "$",
+    EUR: "€",
+    JPY: "¥",
+    GBP: "£",
+    HKD: "HK$",
+    NZD: "NZ$",
+  };
+  return symbols[currency] || currency;
+};
 
 const Accounts = () => {
+  const { t } = useTranslation();
   const { showSuccess, showError } = useToast();
+
   const [accounts, setAccounts] = useState([]);
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -147,7 +161,7 @@ const Accounts = () => {
       const response = await accountService.getAccounts();
       setAccounts(response.data || []);
     } catch (error) {
-      showError("加载账户失败: " + error.message);
+      showError(t("messages.error.loadFailed") + ": " + error.message);
     } finally {
       setLoading(false);
     }
@@ -158,7 +172,7 @@ const Accounts = () => {
       const response = await accountService.getAccountSummary();
       setSummary(response.data);
     } catch (error) {
-      console.error("加载账户摘要失败:", error);
+      console.error("Failed to load account summary:", error);
     }
   };
 
@@ -170,7 +184,10 @@ const Accounts = () => {
   const handleDelete = async (account) => {
     if (
       !window.confirm(
-        `确定要删除账户"${account.name}"吗？\n\n注意：删除账户将同时删除该账户下的所有交易记录！`
+        t(
+          "messages.confirm.deleteAccount",
+          `确定要删除账户"${account.name}"吗？\n\n注意：删除账户将同时删除该账户下的所有交易记录！`
+        )
       )
     ) {
       return;
@@ -178,11 +195,13 @@ const Accounts = () => {
 
     try {
       await accountService.deleteAccount(account.id);
-      showSuccess("账户删除成功");
+      showSuccess(t("messages.success.accountDeleted"));
       loadAccounts();
       loadSummary();
     } catch (error) {
-      showError("删除失败: " + error.message);
+      showError(
+        t("messages.error.deleteFailed", "删除失败") + ": " + error.message
+      );
     }
   };
 
@@ -218,21 +237,29 @@ const Accounts = () => {
   return (
     <div className="p-6 space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-gray-900">账户管理</h1>
-        <Button onClick={() => setShowForm(true)}>➕ 添加账户</Button>
+        <h1 className="text-2xl font-bold text-gray-900">
+          {t("accounts.title")}
+        </h1>
+        <Button onClick={() => setShowForm(true)}>
+          ➕ {t("accounts.addAccount")}
+        </Button>
       </div>
 
       {/* 账户摘要 */}
       {summary && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="bg-blue-50 p-4 rounded-lg">
-            <h3 className="font-semibold text-blue-900">账户总数</h3>
+            <h3 className="font-semibold text-blue-900">
+              {t("accounts.summary.totalAccounts")}
+            </h3>
             <p className="text-2xl font-bold text-blue-600">
               {accounts.length}
             </p>
           </div>
           <div className="bg-green-50 p-4 rounded-lg">
-            <h3 className="font-semibold text-green-900">总资产</h3>
+            <h3 className="font-semibold text-green-900">
+              {t("accounts.summary.totalAssets")}
+            </h3>
             <p className="text-2xl font-bold text-green-600">
               {formatCurrency(
                 accounts
@@ -243,7 +270,9 @@ const Accounts = () => {
             </p>
           </div>
           <div className="bg-red-50 p-4 rounded-lg">
-            <h3 className="font-semibold text-red-900">总负债</h3>
+            <h3 className="font-semibold text-red-900">
+              {t("accounts.summary.totalLiabilities")}
+            </h3>
             <p className="text-2xl font-bold text-red-600">
               {formatCurrency(
                 Math.abs(
@@ -256,7 +285,9 @@ const Accounts = () => {
             </p>
           </div>
           <div className="bg-purple-50 p-4 rounded-lg">
-            <h3 className="font-semibold text-purple-900">净资产</h3>
+            <h3 className="font-semibold text-purple-900">
+              {t("accounts.summary.netWorth")}
+            </h3>
             <p className="text-2xl font-bold text-purple-600">
               {formatCurrency(
                 accounts.reduce((sum, acc) => sum + acc.balance, 0),
@@ -295,6 +326,7 @@ const AccountList = ({
   onDelete,
   formatCurrency,
 }) => {
+  const { t } = useTranslation();
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow p-6">
@@ -335,7 +367,8 @@ const AccountList = ({
     <div className="bg-white rounded-lg shadow overflow-hidden">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-6">
         {accounts.map((account) => {
-          const accountType = ACCOUNT_TYPES[account.type] || ACCOUNT_TYPES.cash;
+          const accountType =
+            ACCOUNT_TYPE_CONFIG[account.type] || ACCOUNT_TYPE_CONFIG.cash;
           return (
             <div
               key={account.id}
@@ -352,7 +385,9 @@ const AccountList = ({
                     <h3 className="font-medium text-gray-900">
                       {account.name}
                     </h3>
-                    <p className="text-sm text-gray-500">{accountType.name}</p>
+                    <p className="text-sm text-gray-500">
+                      {getAccountTypeName(account.type, t)}
+                    </p>
                     <div className="flex items-center mt-1">
                       <span
                         className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
@@ -361,7 +396,9 @@ const AccountList = ({
                             : "bg-gray-100 text-gray-800"
                         }`}
                       >
-                        {account.is_active ? "活跃" : "非活跃"}
+                        {account.is_active
+                          ? t("accounts.isActive", "活跃")
+                          : t("accounts.inactive", "非活跃")}
                       </span>
                     </div>
                   </div>
@@ -372,14 +409,14 @@ const AccountList = ({
                     variant="outline"
                     onClick={() => onEdit(account)}
                   >
-                    编辑
+                    {t("common.edit")}
                   </Button>
                   <Button
                     size="sm"
                     variant="danger"
                     onClick={() => onDelete(account)}
                   >
-                    删除
+                    {t("common.delete")}
                   </Button>
                 </div>
               </div>
@@ -407,8 +444,26 @@ const AccountList = ({
 
 // 账户表单组件
 const AccountForm = ({ isOpen, onClose, account, onSuccess }) => {
+  const { t } = useTranslation();
   const { showSuccess, showError } = useToast();
   const [loading, setLoading] = useState(false);
+
+  // 获取货币选项
+  const getCurrencyOptions = () => {
+    return CURRENCY_CODES.map((code) => ({
+      value: code,
+      label: `${t(`currencies.${code}`, code)} (${getCurrencySymbol(code)})`,
+    }));
+  };
+
+  // 获取账户类型选项
+  const getAccountTypeOptions = () => {
+    return Object.entries(ACCOUNT_TYPE_CONFIG).map(([key, value]) => ({
+      value: key,
+      label: `${value.icon} ${getAccountTypeName(key, t)}`,
+    }));
+  };
+
   const [formData, setFormData] = useState({
     name: "",
     type: "cash",
@@ -458,29 +513,47 @@ const AccountForm = ({ isOpen, onClose, account, onSuccess }) => {
     const newErrors = {};
 
     if (!formData.name.trim()) {
-      newErrors.name = "请输入账户名称";
+      newErrors.name = t("messages.validation.required", "此字段为必填项");
     } else if (formData.name.length > 255) {
-      newErrors.name = "账户名称不能超过255个字符";
+      newErrors.name = t(
+        "accounts.validation.nameTooLong",
+        "账户名称不能超过255个字符"
+      );
     }
 
     if (!formData.type) {
-      newErrors.type = "请选择账户类型";
+      newErrors.type = t("accounts.validation.typeRequired", "请选择账户类型");
     }
 
     if (!formData.currency) {
-      newErrors.currency = "请选择货币类型";
+      newErrors.currency = t(
+        "accounts.validation.currencyRequired",
+        "请选择货币类型"
+      );
     }
 
     if (!formData.balance.trim()) {
-      newErrors.balance = "请输入初始余额";
+      newErrors.balance = t(
+        "accounts.validation.balanceRequired",
+        "请输入初始余额"
+      );
     } else if (isNaN(parseFloat(formData.balance))) {
-      newErrors.balance = "请输入有效的数字";
+      newErrors.balance = t(
+        "messages.validation.invalidAmount",
+        "请输入有效的数字"
+      );
     } else if (formData.type !== "credit" && parseFloat(formData.balance) < 0) {
-      newErrors.balance = "非信用账户余额不能为负数";
+      newErrors.balance = t(
+        "accounts.validation.balanceNegative",
+        "非信用账户余额不能为负数"
+      );
     }
 
     if (formData.description && formData.description.length > 500) {
-      newErrors.description = "描述不能超过500个字符";
+      newErrors.description = t(
+        "accounts.validation.descriptionTooLong",
+        "描述不能超过500个字符"
+      );
     }
 
     setErrors(newErrors);
@@ -504,10 +577,10 @@ const AccountForm = ({ isOpen, onClose, account, onSuccess }) => {
 
       if (account) {
         await accountService.updateAccount(account.id, submitData);
-        showSuccess("账户更新成功");
+        showSuccess(t("messages.success.accountUpdated"));
       } else {
         await accountService.createAccount(submitData);
-        showSuccess("账户创建成功");
+        showSuccess(t("messages.success.accountCreated"));
       }
 
       onSuccess();
@@ -518,39 +591,36 @@ const AccountForm = ({ isOpen, onClose, account, onSuccess }) => {
     }
   };
 
-  const accountTypeOptions = Object.entries(ACCOUNT_TYPES).map(
-    ([key, value]) => ({
-      value: key,
-      label: `${value.icon} ${value.name}`,
-    })
-  );
-
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={account ? "编辑账户" : "添加账户"}
+      title={
+        account
+          ? t("accounts.editAccount", "编辑账户")
+          : t("accounts.addAccount")
+      }
       size="md"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
-            label="账户名称"
+            label={t("accounts.accountName")}
             name="name"
             value={formData.name}
             onChange={handleChange}
-            placeholder="请输入账户名称"
+            placeholder={t("accounts.accountNamePlaceholder", "请输入账户名称")}
             required
             error={errors.name}
             maxLength={255}
           />
 
           <Select
-            label="账户类型"
+            label={t("accounts.accountType")}
             name="type"
             value={formData.type}
             onChange={handleChange}
-            options={accountTypeOptions}
+            options={getAccountTypeOptions()}
             required
             error={errors.type}
           />
@@ -558,18 +628,20 @@ const AccountForm = ({ isOpen, onClose, account, onSuccess }) => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Select
-            label="货币"
+            label={t("accounts.currency")}
             name="currency"
             value={formData.currency}
             onChange={handleChange}
-            options={CURRENCIES}
+            options={getCurrencyOptions()}
             required
             error={errors.currency}
           />
 
           <Input
             label={
-              formData.type === "credit" ? "初始余额（可为负数）" : "初始余额"
+              formData.type === "credit"
+                ? t("accounts.initialBalanceCredit", "初始余额（可为负数）")
+                : t("accounts.initialBalance")
             }
             type="number"
             step="0.01"
@@ -578,8 +650,8 @@ const AccountForm = ({ isOpen, onClose, account, onSuccess }) => {
             onChange={handleChange}
             placeholder={
               formData.type === "credit"
-                ? "输入负数表示有余额"
-                : "请输入初始余额"
+                ? t("accounts.balancePlaceholderCredit", "输入负数表示有余额")
+                : t("accounts.balancePlaceholder", "请输入初始余额")
             }
             required
             error={errors.balance}
@@ -605,12 +677,27 @@ const AccountForm = ({ isOpen, onClose, account, onSuccess }) => {
               </div>
               <div className="ml-3">
                 <h3 className="text-sm font-medium text-yellow-800">
-                  信用账户说明
+                  {t("accounts.creditAccountNote", "信用账户说明")}
                 </h3>
                 <div className="mt-2 text-sm text-yellow-700">
-                  <p>• 正数表示欠款金额（需要还款）</p>
-                  <p>• 负数表示预付金额（有余额）</p>
-                  <p>• 可以输入负数作为初始余额</p>
+                  <p>
+                    •{" "}
+                    {t(
+                      "accounts.creditPositive",
+                      "正数表示欠款金额（需要还款）"
+                    )}
+                  </p>
+                  <p>
+                    •{" "}
+                    {t("accounts.creditNegative", "负数表示预付金额（有余额）")}
+                  </p>
+                  <p>
+                    •{" "}
+                    {t(
+                      "accounts.creditCanNegative",
+                      "可以输入负数作为初始余额"
+                    )}
+                  </p>
                 </div>
               </div>
             </div>
@@ -618,11 +705,14 @@ const AccountForm = ({ isOpen, onClose, account, onSuccess }) => {
         )}
 
         <Input
-          label="描述"
+          label={t("accounts.description")}
           name="description"
           value={formData.description}
           onChange={handleChange}
-          placeholder="请输入账户描述（可选）"
+          placeholder={t(
+            "accounts.descriptionPlaceholder",
+            "请输入账户描述（可选）"
+          )}
           multiline
           rows={3}
           error={errors.description}
@@ -635,10 +725,10 @@ const AccountForm = ({ isOpen, onClose, account, onSuccess }) => {
             onClick={onClose}
             disabled={loading}
           >
-            取消
+            {t("common.cancel")}
           </Button>
           <Button type="submit" loading={loading} disabled={loading}>
-            {account ? "更新" : "创建"}
+            {account ? t("common.update") : t("common.create")}
           </Button>
         </div>
       </form>

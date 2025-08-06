@@ -8,7 +8,7 @@ import (
 	"gorm.io/gorm"
 )
 
-// Member 成员模型
+// Member member model
 type Member struct {
 	ID          string    `json:"id" gorm:"type:uuid;primary_key;default:gen_random_uuid()"`
 	Name        string    `json:"name" gorm:"not null;size:255" validate:"required,min=1,max=255"`
@@ -21,43 +21,43 @@ type Member struct {
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
 
-	// 关联关系
+	// Associations
 	User         *User         `json:"user,omitempty" gorm:"foreignKey:UserID;constraint:OnDelete:CASCADE"`
 	Transactions []Transaction `json:"transactions,omitempty" gorm:"foreignKey:MemberID"`
 }
 
-// TableName 指定表名
+// TableName specify table name
 func (Member) TableName() string {
 	return "members"
 }
 
-// BeforeCreate GORM钩子 - 创建前验证
+// BeforeCreate GORM hook - validate before creation
 func (m *Member) BeforeCreate(tx *gorm.DB) error {
 	return m.validate(tx)
 }
 
-// BeforeUpdate GORM钩子 - 更新前验证
+// BeforeUpdate GORM hook - validate before update
 func (m *Member) BeforeUpdate(tx *gorm.DB) error {
 	return m.validate(tx)
 }
 
-// validate 验证成员数据
+// validate validate member data
 func (m *Member) validate(tx *gorm.DB) error {
-	// 验证成员名称
+	// Validate member name
 	m.Name = strings.TrimSpace(m.Name)
 	if m.Name == "" {
-		return errors.New("成员名称不能为空")
+		return errors.New("member name cannot be empty")
 	}
 	if len(m.Name) > 255 {
-		return errors.New("成员名称不能超过255个字符")
+		return errors.New("member name cannot exceed 255 characters")
 	}
 
-	// 验证名称唯一性（同用户下）
+	// Validate name uniqueness (within same user)
 	if err := m.validateNameUniqueness(tx); err != nil {
 		return err
 	}
 
-	// 清理描述字段
+	// Clean description field
 	if m.Description != "" {
 		m.Description = strings.TrimSpace(m.Description)
 	}
@@ -65,19 +65,19 @@ func (m *Member) validate(tx *gorm.DB) error {
 	return nil
 }
 
-// validateNameUniqueness 验证名称在同用户下的唯一性
+// validateNameUniqueness validate name uniqueness within same user
 func (m *Member) validateNameUniqueness(tx *gorm.DB) error {
 	var count int64
 	query := tx.Model(&Member{}).Where("name = ?", m.Name)
 
-	// 如果有用户ID，限制在同用户下
+	// If user ID exists, limit to same user
 	if m.UserID != nil {
 		query = query.Where("user_id = ?", *m.UserID)
 	} else {
 		query = query.Where("user_id IS NULL")
 	}
 
-	// 如果是更新操作，排除当前记录
+	// If update operation, exclude current record
 	if m.ID != "" {
 		query = query.Where("id != ?", m.ID)
 	}
@@ -93,7 +93,7 @@ func (m *Member) validateNameUniqueness(tx *gorm.DB) error {
 	return nil
 }
 
-// CanDelete 检查是否可以删除
+// CanDelete check if can be deleted
 func (m *Member) CanDelete(tx *gorm.DB) error {
 	var count int64
 	if err := tx.Model(&Transaction{}).Where("member_id = ?", m.ID).Count(&count).Error; err != nil {
@@ -105,12 +105,12 @@ func (m *Member) CanDelete(tx *gorm.DB) error {
 	return nil
 }
 
-// GetDisplayName 获取显示名称
+// GetDisplayName get display name
 func (m *Member) GetDisplayName() string {
 	return m.Name
 }
 
-// MemberCreateRequest 创建成员请求
+// MemberCreateRequest create member request
 type MemberCreateRequest struct {
 	Name        string `json:"name" validate:"required,min=1,max=255"`
 	Avatar      string `json:"avatar" validate:"omitempty,max=500"`
@@ -118,7 +118,7 @@ type MemberCreateRequest struct {
 	IsActive    bool   `json:"is_active"`
 }
 
-// MemberUpdateRequest 更新成员请求
+// MemberUpdateRequest update member request
 type MemberUpdateRequest struct {
 	Name        *string `json:"name,omitempty" validate:"omitempty,min=1,max=255"`
 	Avatar      *string `json:"avatar,omitempty" validate:"omitempty,max=500"`
@@ -126,7 +126,7 @@ type MemberUpdateRequest struct {
 	IsActive    *bool   `json:"is_active,omitempty"`
 }
 
-// MemberResponse 成员响应
+// MemberResponse member response
 type MemberResponse struct {
 	ID          string    `json:"id"`
 	Name        string    `json:"name"`
@@ -137,7 +137,7 @@ type MemberResponse struct {
 	UpdatedAt   time.Time `json:"updated_at"`
 }
 
-// ToResponse 转换为响应格式
+// ToResponse convert to response format
 func (m *Member) ToResponse() *MemberResponse {
 	return &MemberResponse{
 		ID:          m.ID,

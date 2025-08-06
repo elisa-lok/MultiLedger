@@ -1,15 +1,93 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useToast } from "../components/Toast";
 import exchangeRateService, {
   BASE_CURRENCY,
 } from "../services/exchangeRateService";
 
-// API 基础 URL
+// API base URL
 const API_BASE_URL =
   process.env.REACT_APP_API_URL || "http://localhost:8080/api";
 
+// Utility function to translate dashboard content
+const useDashboardContentTranslation = () => {
+  const { t } = useTranslation();
+
+  // Mapping from Chinese content to English keys
+  const chineseToEnglishKeyMap = {
+    // Account types
+    现金: "cash",
+    银行卡: "bankCard",
+    信用卡: "creditCard",
+    储蓄账户: "savings",
+    支票账户: "checking",
+    投资账户: "investment",
+
+    // Transaction categories (reuse from categories mapping)
+    工资: "salary",
+    交通: "transport",
+    餐饮: "food",
+    购物: "shopping",
+    娱乐: "entertainment",
+    医疗: "medical",
+    教育: "education",
+    住房: "housing",
+    通讯: "communication",
+    投资: "investment",
+    转账: "transfer",
+    其他: "other",
+    收入: "income",
+    其他收入: "other income",
+    支出: "expense",
+    未分类: "uncategorized",
+
+    // Common variations
+    工资收入: "salary",
+    薪水: "salary",
+    交通费: "transport",
+    出行: "transport",
+    吃饭: "food",
+    用餐: "food",
+    购买: "shopping",
+    消费: "shopping",
+  };
+
+  const translateContent = (content, contentType = "general") => {
+    if (!content) return "";
+
+    // First, try to find English key for Chinese content
+    const englishKey = chineseToEnglishKeyMap[content];
+    if (englishKey) {
+      return t(`dashboard.content.${englishKey}`, content);
+    }
+
+    // Try category-specific translation
+    if (contentType === "category") {
+      const categoryTranslation = t(`categories.names.${content}`, content);
+      if (categoryTranslation !== content) {
+        return categoryTranslation;
+      }
+    }
+
+    // Try account-specific translation
+    if (contentType === "account") {
+      const accountTranslation = t(`accounts.names.${content}`, content);
+      if (accountTranslation !== content) {
+        return accountTranslation;
+      }
+    }
+
+    // If no translation found, return original content
+    return content;
+  };
+
+  return { translateContent };
+};
+
 const Dashboard = () => {
+  const { t } = useTranslation();
   const { showError } = useToast();
+  const { translateContent } = useDashboardContentTranslation();
   const [loading, setLoading] = useState(true);
   const [dashboardData, setDashboardData] = useState({
     totalAssets: 0,
@@ -33,7 +111,7 @@ const Dashboard = () => {
         loadRecentTransactions(),
       ]);
     } catch (error) {
-      console.error("加载仪表板数据失败:", error);
+      console.error("Failed to load dashboard data:", error);
     } finally {
       setLoading(false);
     }
@@ -43,7 +121,7 @@ const Dashboard = () => {
     try {
       const token = localStorage.getItem("token");
 
-      // 获取账户列表来计算总资产
+      // Get account list to calculate total assets
       const accountsResponse = await fetch(`${API_BASE_URL}/accounts`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -55,7 +133,7 @@ const Dashboard = () => {
         const accountsData = await accountsResponse.json();
         const accounts = accountsData.data || [];
 
-        // 计算总资产（转换为基础货币）
+        // Calculate total assets (convert to base currency)
         await exchangeRateService.getExchangeRates();
         const totalAssets = accounts.reduce((sum, account) => {
           const convertedBalance = exchangeRateService.convertCurrency(
@@ -73,7 +151,7 @@ const Dashboard = () => {
         }));
       }
     } catch (error) {
-      console.error("加载账户摘要失败:", error);
+      console.error("Failed to load account summary:", error);
     }
   };
 
@@ -94,7 +172,7 @@ const Dashboard = () => {
       const startDateStr = formatLocalDate(startOfMonth);
       const endDateStr = formatLocalDate(endOfMonth);
 
-      // 获取本月收入
+      // Get monthly income
       const incomeResponse = await fetch(
         `${API_BASE_URL}/transactions/search?type=income&start_date=${startDateStr}&end_date=${endDateStr}&page_size=1000`,
         {
@@ -105,7 +183,7 @@ const Dashboard = () => {
         }
       );
 
-      // 获取本月支出
+      // Get monthly expense
       const expenseResponse = await fetch(
         `${API_BASE_URL}/transactions/search?type=expense&start_date=${startDateStr}&end_date=${endDateStr}&page_size=1000`,
         {
@@ -119,7 +197,7 @@ const Dashboard = () => {
       let monthlyIncome = 0;
       let monthlyExpense = 0;
 
-      // 获取汇率
+      // Get exchange rates
       await exchangeRateService.getExchangeRates();
 
       if (incomeResponse.ok) {
@@ -152,7 +230,7 @@ const Dashboard = () => {
         monthlyExpense,
       }));
     } catch (error) {
-      console.error("加载月度统计失败:", error);
+      console.error("Failed to load monthly statistics:", error);
     }
   };
 
@@ -178,7 +256,7 @@ const Dashboard = () => {
         }));
       }
     } catch (error) {
-      console.error("加载最近交易失败:", error);
+      console.error("Failed to load recent transactions:", error);
     }
   };
 
@@ -202,20 +280,26 @@ const Dashboard = () => {
   const getTransactionTypeLabel = (type) => {
     switch (type) {
       case "income":
-        return "收入";
+        return t("transactions.types.income");
       case "expense":
-        return "支出";
+        return t("transactions.types.expense");
       case "transfer":
-        return "转账";
+        return t("transactions.types.transfer");
       default:
         return type;
     }
   };
 
+  const getCategoryLabel = (category) => {
+    return translateContent(category, "category");
+  };
+
   if (loading) {
     return (
       <div className="p-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-4">仪表板</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-4">
+          {t("dashboard.title")}
+        </h1>
         <div className="animate-pulse">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
             {[...Array(3)].map((_, i) => (
@@ -233,16 +317,18 @@ const Dashboard = () => {
   return (
     <div className="p-6 space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-gray-900">仪表板</h1>
+        <h1 className="text-2xl font-bold text-gray-900">
+          {t("dashboard.title", "仪表板")}
+        </h1>
         <button
           onClick={loadDashboardData}
           className="px-4 py-2 text-sm text-blue-600 hover:text-blue-800 transition-colors"
         >
-          🔄 刷新数据
+          🔄 {t("common.refresh", "刷新")}
         </button>
       </div>
 
-      {/* 统计卡片 */}
+      {/* Statistics cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center">
@@ -262,7 +348,9 @@ const Dashboard = () => {
               </svg>
             </div>
             <div className="ml-4">
-              <h3 className="text-sm font-medium text-gray-500">总资产</h3>
+              <h3 className="text-sm font-medium text-gray-500">
+                {t("dashboard.totalAssets", "总资产")}
+              </h3>
               <p className="text-2xl font-bold text-gray-900">
                 {formatCurrency(dashboardData.totalAssets)}
               </p>
@@ -288,7 +376,9 @@ const Dashboard = () => {
               </svg>
             </div>
             <div className="ml-4">
-              <h3 className="text-sm font-medium text-gray-500">本月收入</h3>
+              <h3 className="text-sm font-medium text-gray-500">
+                {t("dashboard.monthlyIncome", "本月收入")}
+              </h3>
               <p className="text-2xl font-bold text-green-600">
                 {formatCurrency(dashboardData.monthlyIncome)}
               </p>
@@ -314,7 +404,9 @@ const Dashboard = () => {
               </svg>
             </div>
             <div className="ml-4">
-              <h3 className="text-sm font-medium text-gray-500">本月支出</h3>
+              <h3 className="text-sm font-medium text-gray-500">
+                {t("dashboard.monthlyExpense", "本月支出")}
+              </h3>
               <p className="text-2xl font-bold text-red-600">
                 {formatCurrency(dashboardData.monthlyExpense)}
               </p>
@@ -323,15 +415,19 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* 最近交易 */}
+      {/* Recent transactions */}
       <div className="bg-white rounded-lg shadow">
         <div className="px-6 py-4 border-b border-gray-200">
-          <h3 className="text-lg font-medium text-gray-900">最近交易</h3>
+          <h3 className="text-lg font-medium text-gray-900">
+            {t("dashboard.recentTransactions", "最近交易")}
+          </h3>
         </div>
         <div className="p-6">
           {dashboardData.recentTransactions.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-gray-500">暂无交易记录</p>
+              <p className="text-gray-500">
+                {t("transactions.noTransactions", "暂无交易记录")}
+              </p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -352,11 +448,13 @@ const Dashboard = () => {
                     ></div>
                     <div>
                       <p className="font-medium text-gray-900">
-                        {transaction.category}
+                        {getCategoryLabel(transaction.category)}
                       </p>
                       <p className="text-sm text-gray-500">
                         {getTransactionTypeLabel(transaction.type)} •{" "}
-                        {new Date(transaction.date).toLocaleDateString("zh-CN")}
+                        {new Date(transaction.date).toLocaleDateString(
+                          t("common.locale", "zh-CN")
+                        )}
                       </p>
                     </div>
                   </div>

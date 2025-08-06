@@ -1,23 +1,23 @@
 import { useState, useEffect, createContext, useContext } from "react";
 
-// 认证上下文
+// Authentication context
 const AuthContext = createContext();
 
-// 认证Provider组件
+// Authentication Provider component
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // 检查本地存储中的认证信息
+    // Check authentication info in local storage
     const checkAuth = async () => {
       try {
         const token = localStorage.getItem("authToken");
         const userData = localStorage.getItem("userData");
 
         if (token && userData) {
-          // 验证token是否有效
+          // Verify if token is valid
           const response = await fetch("/api/auth/verify", {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -28,14 +28,14 @@ export const AuthProvider = ({ children }) => {
             setUser(JSON.parse(userData));
             setIsAuthenticated(true);
           } else {
-            // Token无效，清除本地存储
+            // Token invalid, clear local storage
             localStorage.removeItem("authToken");
             localStorage.removeItem("userData");
           }
         }
       } catch (error) {
-        console.error("认证检查失败:", error);
-        // 出错时清除本地存储
+        console.error("Authentication check failed:", error);
+        // Clear local storage on error
         localStorage.removeItem("authToken");
         localStorage.removeItem("userData");
       } finally {
@@ -60,7 +60,7 @@ export const AuthProvider = ({ children }) => {
         const data = await response.json();
         const { token, user: userData } = data;
 
-        // 保存到本地存储
+        // Save to local storage
         localStorage.setItem("authToken", token);
         localStorage.setItem("userData", JSON.stringify(userData));
 
@@ -79,7 +79,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
-    // 清除本地存储
+    // Clear local storage
     localStorage.removeItem("authToken");
     localStorage.removeItem("userData");
 
@@ -98,7 +98,7 @@ export const AuthProvider = ({ children }) => {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
-// 使用认证的Hook
+// Authentication Hook
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
@@ -107,7 +107,7 @@ export const useAuth = () => {
   return context;
 };
 
-// 权限检查Hook
+// Permission check Hook
 export const usePermissions = () => {
   const { user } = useAuth();
 

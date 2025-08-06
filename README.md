@@ -1,51 +1,51 @@
-# Multi-Currency Accounting System
+# MultiLedger
 
-一个功能完整的多货币记账系统，支持多种货币、汇率转换、统计分析等功能。
+A comprehensive multi-currency accounting system that supports multiple currencies, exchange rate conversion, statistical analysis, and more.
 
-## 🚀 功能特性
+## 🚀 Features
 
-### 后端功能
+### Backend Features
 
-- ✅ Go + Gin + GORM 架构
-- ✅ PostgreSQL 数据库
-- ✅ JWT 认证系统
-- ✅ 多货币支持和汇率转换
-- ✅ 账户管理和转账功能
-- ✅ 交易记录和分类管理
-- ✅ 数据统计和图表分析
-- ✅ 缓存系统和性能优化
-- ✅ 错误处理和日志系统
-- ✅ 数据备份和恢复
+- ✅ Go + Gin + GORM architecture
+- ✅ PostgreSQL database
+- ✅ JWT authentication system
+- ✅ Multi-currency support and exchange rate conversion
+- ✅ Account management and transfer functionality
+- ✅ Transaction recording and category management
+- ✅ Data statistics and chart analysis
+- ✅ Caching system and performance optimization
+- ✅ Error handling and logging system
+- ✅ Data backup and recovery
 
-### 前端功能
+### Frontend Features
 
 - ✅ React + Tailwind CSS
-- ✅ 响应式设计
-- ✅ 代码分割和懒加载
-- ✅ 错误边界处理
-- ✅ 性能监控
-- ✅ 实时数据更新
-- ✅ 图表统计展示
+- ✅ Responsive design
+- ✅ Code splitting and lazy loading
+- ✅ Error boundary handling
+- ✅ Performance monitoring
+- ✅ Real-time data updates
+- ✅ Chart statistics display
 
-## 📋 系统要求
+## 📋 System Requirements
 
 - Go 1.21+
 - Node.js 18+
 - PostgreSQL 13+
 - Git
 
-## 🛠️ 本地开发环境设置
+## 🛠️ Local Development Setup
 
-### 1. 克隆项目
+### 1. Clone the Project
 
 ```bash
 git clone <repository-url>
-cd multi-currency-accounting
+cd MultiLedger
 ```
 
-### 2. 数据库设置
+### 2. Database Setup
 
-#### 安装 PostgreSQL
+#### Install PostgreSQL
 
 ```bash
 # macOS
@@ -57,42 +57,42 @@ sudo apt-get install postgresql postgresql-contrib
 sudo systemctl start postgresql
 
 # Windows
-# 下载并安装 PostgreSQL 官方安装包
+# Download and install PostgreSQL official installer
 ```
 
-#### 创建数据库和用户
+#### Create Database and User
 
 ```bash
-# 连接到 PostgreSQL
+# Connect to PostgreSQL
 psql postgres
 
-# 创建用户和数据库
+# Create user and database
 CREATE USER accounting_user WITH PASSWORD 'accounting_password';
 CREATE DATABASE multi_currency_accounting OWNER accounting_user;
 GRANT ALL PRIVILEGES ON DATABASE multi_currency_accounting TO accounting_user;
 
-# 退出
+# Exit
 \q
 ```
 
-### 3. 后端设置
+### 3. Backend Setup
 
-#### 安装依赖
+#### Install Dependencies
 
 ```bash
 cd backend
 go mod download
 ```
 
-#### 环境配置
+#### Environment Configuration
 
-创建 `.env` 文件：
+Create `.env` file:
 
 ```bash
 cp .env.example .env
 ```
 
-编辑 `.env` 文件：
+Edit `.env` file:
 
 ```env
 PORT=8080
@@ -100,257 +100,257 @@ DATABASE_URL=postgres://accounting_user:accounting_password@localhost:5432/multi
 JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
 ENVIRONMENT=development
 
-# 日志配置
+# Logging configuration
 LOG_LEVEL=debug
 LOG_FORMAT=text
 LOG_OUTPUT=both
 LOG_FILE_PATH=logs/app.log
 
-# 汇率 API 配置 (可选)
+# Exchange rate API configuration (optional)
 EXCHANGE_RATE_API_KEY=your-api-key
 FIXER_API_KEY=your-fixer-api-key
 ```
 
-#### 运行数据库迁移
+#### Run Database Migration
 
 ```bash
 go run cmd/main.go
 ```
 
-### 4. 前端设置
+### 4. Frontend Setup
 
-#### 安装依赖
+#### Install Dependencies
 
 ```bash
 cd frontend
 npm install
 ```
 
-#### 环境配置
+#### Environment Configuration
 
-创建 `.env` 文件：
+Create `.env` file:
 
 ```bash
 cp .env.example .env
 ```
 
-编辑 `.env` 文件：
+Edit `.env` file:
 
 ```env
 REACT_APP_API_URL=http://localhost:8080/api
 REACT_APP_ENVIRONMENT=development
 ```
 
-## 🚀 启动项目
+## 🚀 Start the Project
 
-### 方式一：使用启动脚本（推荐）
+### Method 1: Using Start Script (Recommended)
 
 ```bash
-# 在项目根目录
+# In project root directory
 chmod +x scripts/start-dev.sh
 ./scripts/start-dev.sh
 ```
 
-### 方式二：手动启动
+### Method 2: Manual Start
 
-#### 启动后端
+#### Start Backend
 
 ```bash
 cd backend
 go run cmd/main.go
 ```
 
-#### 启动前端
+#### Start Frontend
 
 ```bash
 cd frontend
 npm start
 ```
 
-## 📱 访问应用
+## 📱 Access the Application
 
-- 前端应用: http://localhost:3000
-- 后端 API: http://localhost:8080
-- API 文档: http://localhost:8080/swagger (如果配置了 Swagger)
+- Frontend Application: http://localhost:3000
+- Backend API: http://localhost:8080
+- API Documentation: http://localhost:8080/swagger (if Swagger is configured)
 
-## 🧪 运行测试
+## 🧪 Running Tests
 
-### 后端测试
+### Backend Tests
 
 ```bash
 cd backend
 go test -v ./...
 ```
 
-### 前端测试
+### Frontend Tests
 
 ```bash
 cd frontend
 npm test
 ```
 
-### 集成测试
+### Integration Tests
 
 ```bash
 chmod +x scripts/run_integration_tests.sh
 ./scripts/run_integration_tests.sh
 ```
 
-## 📊 性能监控
+## 📊 Performance Monitoring
 
-访问以下端点查看系统状态：
+Visit the following endpoints to check system status:
 
-- 健康检查: http://localhost:8080/api/system/health
-- 性能指标: http://localhost:8080/api/monitoring/metrics
-- 缓存统计: http://localhost:8080/api/monitoring/cache/stats
+- Health Check: http://localhost:8080/api/system/health
+- Performance Metrics: http://localhost:8080/api/monitoring/metrics
+- Cache Statistics: http://localhost:8080/api/monitoring/cache/stats
 
-## 🔧 开发工具
+## 🔧 Development Tools
 
-### 推荐的 VS Code 扩展
+### Recommended VS Code Extensions
 
-- Go (官方)
+- Go (Official)
 - ES7+ React/Redux/React-Native snippets
 - Tailwind CSS IntelliSense
 - Prettier - Code formatter
 - ESLint
 
-### 代码格式化
+### Code Formatting
 
 ```bash
-# Go 代码格式化
+# Go code formatting
 cd backend
 go fmt ./...
 
-# 前端代码格式化
+# Frontend code formatting
 cd frontend
 npm run format
 ```
 
-## 📁 项目结构
+## 📁 Project Structure
 
 ```
-multi-currency-accounting/
-├── backend/                 # Go 后端
-│   ├── cmd/                # 应用入口
-│   ├── internal/           # 内部包
-│   │   ├── config/        # 配置
-│   │   ├── database/      # 数据库
-│   │   ├── handlers/      # HTTP 处理器
-│   │   ├── middleware/    # 中间件
-│   │   ├── models/        # 数据模型
-│   │   ├── services/      # 业务逻辑
-│   │   ├── utils/         # 工具函数
-│   │   ├── cache/         # 缓存系统
-│   │   └── monitoring/    # 监控系统
-│   ├── migrations/        # 数据库迁移
-│   └── tests/            # 测试文件
-├── frontend/               # React 前端
-│   ├── public/           # 静态文件
-│   ├── src/              # 源代码
-│   │   ├── components/   # React 组件
-│   │   ├── pages/        # 页面组件
-│   │   ├── utils/        # 工具函数
-│   │   ├── hooks/        # 自定义 Hooks
-│   │   └── styles/       # 样式文件
-│   └── tests/            # 测试文件
-└── scripts/               # 脚本文件
+MultiLedger/
+├── backend/                 # Go backend
+│   ├── cmd/                # Application entry point
+│   ├── internal/           # Internal packages
+│   │   ├── config/        # Configuration
+│   │   ├── database/      # Database
+│   │   ├── handlers/      # HTTP handlers
+│   │   ├── middleware/    # Middleware
+│   │   ├── models/        # Data models
+│   │   ├── services/      # Business logic
+│   │   ├── utils/         # Utility functions
+│   │   ├── cache/         # Cache system
+│   │   └── monitoring/    # Monitoring system
+│   ├── migrations/        # Database migrations
+│   └── tests/            # Test files
+├── frontend/               # React frontend
+│   ├── public/           # Static files
+│   ├── src/              # Source code
+│   │   ├── components/   # React components
+│   │   ├── pages/        # Page components
+│   │   ├── utils/        # Utility functions
+│   │   ├── hooks/        # Custom hooks
+│   │   └── styles/       # Style files
+│   └── tests/            # Test files
+└── scripts/               # Script files
 ```
 
-## 🐛 故障排除
+## 🐛 Troubleshooting
 
-### 常见问题
+### Common Issues
 
-1. **数据库连接失败**
+1. **Database Connection Failed**
 
-   - 检查 PostgreSQL 是否运行
-   - 验证数据库连接字符串
-   - 确认用户权限
+   - Check if PostgreSQL is running
+   - Verify database connection string
+   - Confirm user permissions
 
-2. **端口被占用**
+2. **Port Already in Use**
 
    ```bash
-   # 查找占用端口的进程
+   # Find process using the port
    lsof -i :8080
    lsof -i :3000
 
-   # 终止进程
+   # Kill the process
    kill -9 <PID>
    ```
 
-3. **依赖安装失败**
+3. **Dependency Installation Failed**
 
    ```bash
-   # 清理 Go 模块缓存
+   # Clean Go module cache
    go clean -modcache
 
-   # 清理 npm 缓存
+   # Clean npm cache
    npm cache clean --force
    ```
 
-4. **前端构建失败**
+4. **Frontend Build Failed**
    ```bash
-   # 删除 node_modules 重新安装
+   # Remove node_modules and reinstall
    rm -rf node_modules package-lock.json
    npm install
    ```
 
-## 📝 API 文档
+## 📝 API Documentation
 
-### 认证端点
+### Authentication Endpoints
 
-- `POST /api/auth/login` - 用户登录
-- `POST /api/auth/register` - 用户注册
-- `POST /api/auth/refresh` - 刷新令牌
+- `POST /api/auth/login` - User login
+- `POST /api/auth/register` - User registration
+- `POST /api/auth/refresh` - Refresh token
 
-### 账户管理
+### Account Management
 
-- `GET /api/accounts` - 获取账户列表
-- `POST /api/accounts` - 创建账户
-- `GET /api/accounts/:id` - 获取账户详情
-- `PUT /api/accounts/:id` - 更新账户
-- `DELETE /api/accounts/:id` - 删除账户
-- `POST /api/accounts/transfer` - 账户转账
+- `GET /api/accounts` - Get account list
+- `POST /api/accounts` - Create account
+- `GET /api/accounts/:id` - Get account details
+- `PUT /api/accounts/:id` - Update account
+- `DELETE /api/accounts/:id` - Delete account
+- `POST /api/accounts/transfer` - Account transfer
 
-### 交易管理
+### Transaction Management
 
-- `GET /api/transactions` - 获取交易列表
-- `POST /api/transactions` - 创建交易
-- `GET /api/transactions/:id` - 获取交易详情
-- `PUT /api/transactions/:id` - 更新交易
-- `DELETE /api/transactions/:id` - 删除交易
-- `GET /api/transactions/search` - 搜索交易
+- `GET /api/transactions` - Get transaction list
+- `POST /api/transactions` - Create transaction
+- `GET /api/transactions/:id` - Get transaction details
+- `PUT /api/transactions/:id` - Update transaction
+- `DELETE /api/transactions/:id` - Delete transaction
+- `GET /api/transactions/search` - Search transactions
 
-### 汇率服务
+### Exchange Rate Service
 
-- `GET /api/exchange-rates` - 获取汇率
-- `POST /api/exchange-rates/convert` - 货币转换
-- `GET /api/exchange-rates/history` - 历史汇率
+- `GET /api/exchange-rates` - Get exchange rates
+- `POST /api/exchange-rates/convert` - Currency conversion
+- `GET /api/exchange-rates/history` - Historical exchange rates
 
-### 统计分析
+### Statistical Analysis
 
-- `GET /api/statistics/overview` - 概览统计
-- `GET /api/statistics/trends` - 趋势分析
-- `GET /api/statistics/categories` - 分类统计
+- `GET /api/statistics/overview` - Overview statistics
+- `GET /api/statistics/trends` - Trend analysis
+- `GET /api/statistics/categories` - Category statistics
 
-## 🤝 贡献指南
+## 🤝 Contributing
 
-1. Fork 项目
-2. 创建功能分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 打开 Pull Request
+1. Fork the project
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
-## 📄 许可证
+## 📄 License
 
-本项目采用 MIT 许可证 - 查看 [LICENSE](LICENSE) 文件了解详情。
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 📞 支持
+## 📞 Support
 
-如果你遇到任何问题或有疑问，请：
+If you encounter any issues or have questions, please:
 
-1. 查看本文档的故障排除部分
-2. 搜索现有的 Issues
-3. 创建新的 Issue 描述问题
+1. Check the troubleshooting section in this documentation
+2. Search existing Issues
+3. Create a new Issue describing the problem
 
 ---
 

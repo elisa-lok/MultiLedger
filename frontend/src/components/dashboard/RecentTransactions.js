@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { formatCurrency, getCurrencyFlag } from "../../utils/currency";
 
 const RecentTransactions = ({
@@ -7,6 +8,11 @@ const RecentTransactions = ({
   exchangeRates = {},
   className = "",
 }) => {
+  const { t } = useTranslation();
+
+  const getCategoryLabel = (category) => {
+    return t(`categories.${category}`, category);
+  };
   const getTransactionTypeIcon = (type) => {
     const icons = {
       income: (
@@ -209,7 +215,7 @@ const RecentTransactions = ({
                   <div className="flex-1">
                     <div className="flex items-center space-x-2">
                       <p className="text-sm font-medium text-gray-900 truncate">
-                        {transaction.category || "未分类"}
+                        {getCategoryLabel(transaction.category || "未分类")}
                       </p>
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${

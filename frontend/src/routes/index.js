@@ -9,7 +9,7 @@ import {
   NotFound,
 } from "../pages";
 
-// 路由配置
+// Route configuration
 export const routeConfig = [
   {
     path: "/",
@@ -48,7 +48,7 @@ export const routeConfig = [
   },
 ];
 
-// 路由守卫组件
+// Route guard component
 const ProtectedRoute = ({ children, isAuthenticated = true }) => {
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
@@ -56,7 +56,7 @@ const ProtectedRoute = ({ children, isAuthenticated = true }) => {
   return children;
 };
 
-// 主路由组件
+// Main route component
 const AppRoutes = ({ isAuthenticated = true }) => {
   return (
     <Routes>

@@ -1,11 +1,12 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 const Select = ({
   label,
   value,
   onChange,
   options = [],
-  placeholder = "请选择...",
+  placeholder,
   disabled = false,
   required = false,
   error,
@@ -13,6 +14,9 @@ const Select = ({
   className = "",
   ...props
 }) => {
+  const { t } = useTranslation();
+  const defaultPlaceholder =
+    placeholder || t("common.pleaseSelect", "请选择...");
   const selectClasses = `
     block w-full px-3 py-2 border rounded-md shadow-sm 
     focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
@@ -41,9 +45,9 @@ const Select = ({
         className={selectClasses}
         {...props}
       >
-        {placeholder && (
+        {defaultPlaceholder && (
           <option value="" disabled>
-            {placeholder}
+            {defaultPlaceholder}
           </option>
         )}
         {options.map((option, index) => (

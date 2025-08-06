@@ -1,6 +1,6 @@
 import { lazyRoute } from "../utils/lazyLoad";
 
-// 懒加载页面组件
+// Lazy loaded page components
 export const Dashboard = lazyRoute(
   () => import("../pages/Dashboard"),
   "Dashboard"
@@ -33,7 +33,7 @@ export const Register = lazyRoute(
   "Register"
 );
 
-// 懒加载组件
+// Lazy loaded components
 export const AccountForm = lazyRoute(
   () => import("../components/AccountForm"),
   "AccountForm"
@@ -54,24 +54,24 @@ export const StatisticsCharts = lazyRoute(
   "StatisticsCharts"
 );
 
-// 路由预加载配置
+// Route preload configuration
 export const routePreloadConfig = {
-  // 高优先级路由（用户登录后立即需要的）
+  // High priority routes (needed immediately after user login)
   high: [Dashboard, Accounts],
 
-  // 中优先级路由（用户可能很快访问的）
+  // Medium priority routes (user might access soon)
   medium: [Transactions, Statistics],
 
-  // 低优先级路由（用户偶尔访问的）
+  // Low priority routes (user occasionally accesses)
   low: [Settings],
 };
 
-// 组件预加载配置
+// Component preload configuration
 export const componentPreloadConfig = {
-  // 表单组件（用户交互时需要的）
+  // Form components (needed during user interaction)
   forms: [AccountForm, TransactionForm],
 
-  // 显示组件（页面加载时可能需要的）
+  // Display components (might be needed during page load)
   displays: [ExchangeRateDisplay, StatisticsCharts],
 };
 

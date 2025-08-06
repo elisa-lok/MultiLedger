@@ -10,10 +10,10 @@ import (
 )
 
 func main() {
-	// 加载配置
+	// Load configuration
 	cfg := config.Load()
 
-	// 初始化日志系统
+	// Initialize logging system
 	logConfig := &utils.LogConfig{
 		Level:      utils.LogLevel(cfg.LogLevel),
 		Format:     cfg.LogFormat,
@@ -32,15 +32,15 @@ func main() {
 		"config":  cfg,
 	})
 
-	// 初始化缓存系统
+	// Initialize cache system
 	cache.InitCacheManager(logger)
 	logger.Info("Cache system initialized")
 
-	// 初始化性能监控
+	// Initialize performance monitoring
 	monitoring.InitPerformanceMonitor(logger)
 	logger.Info("Performance monitoring initialized")
 
-	// 初始化数据库
+	// Initialize database
 	db, err := database.Initialize(cfg.DatabaseURL)
 	if err != nil {
 		logger.Fatal("Failed to initialize database", map[string]interface{}{
@@ -50,7 +50,7 @@ func main() {
 	}
 	logger.Info("Database initialized successfully")
 
-	// 运行数据库迁移
+	// Run database migrations
 	if err := database.Migrate(db); err != nil {
 		logger.Fatal("Failed to run migrations", map[string]interface{}{
 			"error": err.Error(),
@@ -58,7 +58,7 @@ func main() {
 	}
 	logger.Info("Database migrations completed successfully")
 
-	// 插入种子数据
+	// Insert seed data
 	if err := database.SeedData(db); err != nil {
 		logger.Fatal("Failed to seed data", map[string]interface{}{
 			"error": err.Error(),
@@ -66,10 +66,10 @@ func main() {
 	}
 	logger.Info("Seed data inserted successfully")
 
-	// 初始化路由
+	// Initialize router
 	r := router.Setup(db, logger)
 
-	// 启动服务器
+	// Start server
 	logger.Info("Server starting", map[string]interface{}{
 		"port": cfg.Port,
 	})

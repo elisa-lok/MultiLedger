@@ -9,19 +9,19 @@ import (
 	"gorm.io/gorm"
 )
 
-// MemberService 成员服务
+// MemberService
 type MemberService struct {
 	db *gorm.DB
 }
 
-// NewMemberService 创建成员服务
+// NewMemberService
 func NewMemberService(db *gorm.DB) *MemberService {
 	return &MemberService{
 		db: db,
 	}
 }
 
-// CreateMember 创建成员
+// CreateMember
 func (s *MemberService) CreateMember(req *models.MemberCreateRequest, userID uint) (*models.MemberResponse, error) {
 	member := &models.Member{
 		Name:        req.Name,
@@ -31,7 +31,6 @@ func (s *MemberService) CreateMember(req *models.MemberCreateRequest, userID uin
 		UserID:      &userID,
 	}
 
-	// 使用Select明确指定要插入的字段，包括IsActive
 	if err := s.db.Select("name", "avatar", "description", "is_active", "user_id").Create(member).Error; err != nil {
 		return nil, fmt.Errorf("创建成员失败: %w", err)
 	}
@@ -39,7 +38,7 @@ func (s *MemberService) CreateMember(req *models.MemberCreateRequest, userID uin
 	return member.ToResponse(), nil
 }
 
-// GetMemberByID 根据ID获取成员
+// GetMemberByID
 func (s *MemberService) GetMemberByID(id string, userID uint) (*models.MemberResponse, error) {
 	var member models.Member
 	if err := s.db.Where("id = ? AND user_id = ?", id, userID).First(&member).Error; err != nil {
@@ -52,7 +51,7 @@ func (s *MemberService) GetMemberByID(id string, userID uint) (*models.MemberRes
 	return member.ToResponse(), nil
 }
 
-// GetMembers 获取成员列表
+// GetMembers
 func (s *MemberService) GetMembers(userID uint, isActive *bool) ([]*models.MemberResponse, error) {
 	query := s.db.Model(&models.Member{}).Where("user_id = ?", userID)
 
@@ -75,7 +74,7 @@ func (s *MemberService) GetMembers(userID uint, isActive *bool) ([]*models.Membe
 	return responses, nil
 }
 
-// UpdateMember 更新成员
+// UpdateMember
 func (s *MemberService) UpdateMember(id string, req *models.MemberUpdateRequest, userID uint) (*models.MemberResponse, error) {
 	var member models.Member
 	if err := s.db.Where("id = ? AND user_id = ?", id, userID).First(&member).Error; err != nil {
@@ -85,7 +84,6 @@ func (s *MemberService) UpdateMember(id string, req *models.MemberUpdateRequest,
 		return nil, fmt.Errorf("查询成员失败: %w", err)
 	}
 
-	// 更新字段
 	if req.Name != nil {
 		member.Name = *req.Name
 	}
@@ -107,7 +105,7 @@ func (s *MemberService) UpdateMember(id string, req *models.MemberUpdateRequest,
 	return member.ToResponse(), nil
 }
 
-// DeleteMember 删除成员
+// DeleteMember
 func (s *MemberService) DeleteMember(id string, userID uint) error {
 	var member models.Member
 	if err := s.db.Where("id = ? AND user_id = ?", id, userID).First(&member).Error; err != nil {
@@ -117,7 +115,6 @@ func (s *MemberService) DeleteMember(id string, userID uint) error {
 		return fmt.Errorf("查询成员失败: %w", err)
 	}
 
-	// 检查是否可以删除
 	if err := member.CanDelete(s.db); err != nil {
 		return err
 	}

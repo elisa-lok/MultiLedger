@@ -1,26 +1,161 @@
-import React, { useState } from 'react';
-import { Button } from '../common';
-import { useToast } from '../Toast';
-import { deleteTransaction, TRANSACTION_TYPE_NAMES } from '../../services/transactionService';
+import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Button } from "../common";
+import { useToast } from "../Toast";
+import {
+  deleteTransaction,
+  TRANSACTION_TYPE_NAMES,
+} from "../../services/transactionService";
 
-const TransactionList = ({ 
-  transactions = [], 
-  loading = false, 
-  onEdit, 
-  onRefresh 
+// Utility function to translate transaction content
+const useTransactionContentTranslation = () => {
+  const { t } = useTranslation();
+
+  // Mapping from Chinese content to English keys
+  const chineseToEnglishKeyMap = {
+    // Transaction types (already handled by TRANSACTION_TYPE_NAMES)
+    收入: "income",
+    支出: "expense",
+    转账: "transfer",
+
+    // Categories (reuse from categories mapping)
+    工资: "salary",
+    交通: "transport",
+    餐饮: "food",
+    购物: "shopping",
+    娱乐: "entertainment",
+    医疗: "medical",
+    教育: "education",
+    住房: "housing",
+    通讯: "communication",
+    投资: "investment",
+    转账: "transfer",
+    其他: "other",
+    收入: "income",
+    支出: "expense",
+    未分类: "uncategorized",
+
+    // Member names (reuse from members mapping)
+    管理员: "administrator",
+    用户: "user",
+    访客: "guest",
+    成员: "member",
+    家长: "parent",
+    孩子: "child",
+    配偶: "spouse",
+    父亲: "father",
+    母亲: "mother",
+    儿子: "son",
+    女儿: "daughter",
+    爷爷: "grandfather",
+    奶奶: "grandmother",
+    哥哥: "brother",
+    姐姐: "sister",
+    朋友: "friend",
+    同事: "colleague",
+    丈夫: "husband",
+    妻子: "wife",
+
+    // Account names
+    现金: "cash",
+    银行卡: "bankCard",
+    信用卡: "creditCard",
+    储蓄账户: "savings",
+    支票账户: "checking",
+    投资账户: "investment",
+
+    // Common variations
+    工资收入: "salary",
+    薪水: "salary",
+    交通费: "transport",
+    出行: "transport",
+    吃饭: "food",
+    用餐: "food",
+    购买: "shopping",
+    消费: "shopping",
+    爸爸: "father",
+    妈妈: "mother",
+    老公: "husband",
+    老婆: "wife",
+  };
+
+  const translateContent = (content, contentType = "general") => {
+    if (!content) return "";
+
+    // First, try to find English key for Chinese content
+    const englishKey = chineseToEnglishKeyMap[content];
+    if (englishKey) {
+      switch (contentType) {
+        case "category":
+          return t(`categories.names.${englishKey}`, content);
+        case "member":
+          return t(`members.names.${englishKey}`, content);
+        case "account":
+          return t(`accounts.names.${englishKey}`, content);
+        default:
+          return t(`transactions.content.${englishKey}`, content);
+      }
+    }
+
+    // Try specific content type translation
+    switch (contentType) {
+      case "category":
+        const categoryTranslation = t(`categories.names.${content}`, content);
+        return categoryTranslation !== content ? categoryTranslation : content;
+      case "member":
+        const memberTranslation = t(`members.names.${content}`, content);
+        return memberTranslation !== content ? memberTranslation : content;
+      case "account":
+        const accountTranslation = t(`accounts.names.${content}`, content);
+        return accountTranslation !== content ? accountTranslation : content;
+      default:
+        return content;
+    }
+  };
+
+  return { translateContent };
+};
+
+const TransactionList = ({
+  transactions = [],
+  loading = false,
+  onEdit,
+  onRefresh,
 }) => {
+  const { t } = useTranslation();
+  const { translateContent } = useTransactionContentTranslation();
+
+  const getCategoryLabel = (category) => {
+    return translateContent(category, "category");
+  };
+
+  const getMemberLabel = (memberName) => {
+    return translateContent(memberName, "member");
+  };
+
+  const getAccountLabel = (accountName) => {
+    return translateContent(accountName, "account");
+  };
+
+  const getTransactionTypeLabel = (type) => {
+    return t(`transactions.types.${type}`, TRANSACTION_TYPE_NAMES[type]);
+  };
   const { showSuccess, showError, showWarning } = useToast();
   const [deletingId, setDeletingId] = useState(null);
 
   const handleDelete = async (transaction) => {
-    if (!window.confirm(`确定要删除这笔${TRANSACTION_TYPE_NAMES[transaction.type]}记录吗？`)) {
+    if (
+      !window.confirm(
+        t("messages.confirm.deleteTransaction", "确定要删除这笔交易记录吗？")
+      )
+    ) {
       return;
     }
 
     setDeletingId(transaction.id);
     try {
       await deleteTransaction(transaction.id);
-      showSuccess('交易删除成功');
+      showSuccess(t("messages.success.transactionDeleted"));
       onRefresh?.();
     } catch (error) {
       showError(error.message);
@@ -30,35 +165,43 @@ const TransactionList = ({
   };
 
   const formatAmount = (amount, type, currency) => {
-    const sign = type === 'expense' ? '-' : '+';
-    const colorClass = type === 'expense' ? 'text-red-600' : 
-                      type === 'income' ? 'text-green-600' : 'text-blue-600';
-    
+    const sign = type === "expense" ? "-" : "+";
+    const colorClass =
+      type === "expense"
+        ? "text-red-600"
+        : type === "income"
+        ? "text-green-600"
+        : "text-blue-600";
+
     return (
       <span className={`font-semibold ${colorClass}`}>
-        {sign}{currency} {amount.toFixed(2)}
+        {sign}
+        {currency} {amount.toFixed(2)}
       </span>
     );
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('zh-CN', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    });
+    return new Date(dateString).toLocaleDateString(
+      t("common.locale", "zh-CN"),
+      {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }
+    );
   };
 
   const getTypeColor = (type) => {
     switch (type) {
-      case 'income':
-        return 'bg-green-100 text-green-800';
-      case 'expense':
-        return 'bg-red-100 text-red-800';
-      case 'transfer':
-        return 'bg-blue-100 text-blue-800';
+      case "income":
+        return "bg-green-100 text-green-800";
+      case "expense":
+        return "bg-red-100 text-red-800";
+      case "transfer":
+        return "bg-blue-100 text-blue-800";
       default:
-        return 'bg-gray-100 text-gray-800';
+        return "bg-gray-100 text-gray-800";
     }
   };
 
@@ -86,8 +229,15 @@ const TransactionList = ({
       <div className="bg-white rounded-lg shadow">
         <div className="p-12 text-center">
           <div className="text-6xl mb-4">📝</div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">暂无交易记录</h3>
-          <p className="text-gray-500">开始记录您的第一笔交易吧</p>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            {t("transactions.noTransactions", "暂无交易记录")}
+          </h3>
+          <p className="text-gray-500">
+            {t(
+              "transactions.addFirstTransaction",
+              "添加您的第一笔交易开始使用"
+            )}
+          </p>
         </div>
       </div>
     );
@@ -100,28 +250,28 @@ const TransactionList = ({
           <thead className="bg-gray-50">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                日期
+                {t("transactions.date", "日期")}
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                类型
+                {t("transactions.type", "类型")}
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                分类
+                {t("transactions.category", "分类")}
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                金额
+                {t("transactions.amount", "金额")}
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                账户
+                {t("transactions.account", "账户")}
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                成员
+                {t("transactions.member", "成员")}
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                备注
+                {t("transactions.description", "备注")}
               </th>
               <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                操作
+                {t("common.actions", "操作")}
               </th>
             </tr>
           </thead>
@@ -132,32 +282,45 @@ const TransactionList = ({
                   {formatDate(transaction.date)}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getTypeColor(transaction.type)}`}>
-                    {TRANSACTION_TYPE_NAMES[transaction.type]}
+                  <span
+                    className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getTypeColor(
+                      transaction.type
+                    )}`}
+                  >
+                    {getTransactionTypeLabel(transaction.type)}
                   </span>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {transaction.category}
+                  {getCategoryLabel(transaction.category)}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm">
-                  {formatAmount(transaction.amount, transaction.type, transaction.currency)}
+                  {formatAmount(
+                    transaction.amount,
+                    transaction.type,
+                    transaction.currency
+                  )}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   <div>
-                    <div>{transaction.account?.name}</div>
+                    <div>{getAccountLabel(transaction.account?.name)}</div>
                     {transaction.to_account && (
                       <div className="text-xs text-gray-500">
-                        → {transaction.to_account.name}
+                        → {getAccountLabel(transaction.to_account.name)}
                       </div>
                     )}
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {transaction.member?.name || '-'}
+                  {transaction.member?.name
+                    ? getMemberLabel(transaction.member.name)
+                    : "-"}
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-900">
-                  <div className="max-w-xs truncate" title={transaction.description}>
-                    {transaction.description || '-'}
+                  <div
+                    className="max-w-xs truncate"
+                    title={transaction.description}
+                  >
+                    {transaction.description || "-"}
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -167,7 +330,7 @@ const TransactionList = ({
                       variant="outline"
                       onClick={() => onEdit?.(transaction)}
                     >
-                      编辑
+                      {t("common.edit", "编辑")}
                     </Button>
                     <Button
                       size="sm"
@@ -175,7 +338,7 @@ const TransactionList = ({
                       loading={deletingId === transaction.id}
                       onClick={() => handleDelete(transaction)}
                     >
-                      删除
+                      {t("common.delete", "删除")}
                     </Button>
                   </div>
                 </td>

@@ -1,13 +1,14 @@
 // 交易相关API服务
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080/api';
+const API_BASE_URL =
+  process.env.REACT_APP_API_URL || "http://localhost:8080/api";
 
 // 获取认证头
 const getAuthHeaders = () => {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem("token");
   return {
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${token}`,
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
   };
 };
 
@@ -15,7 +16,7 @@ const getAuthHeaders = () => {
 const handleResponse = async (response) => {
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error || '请求失败');
+    throw new Error(error.error || "请求失败");
   }
   return response.json();
 };
@@ -23,7 +24,7 @@ const handleResponse = async (response) => {
 // 创建交易
 export const createTransaction = async (transactionData) => {
   const response = await fetch(`${API_BASE_URL}/transactions`, {
-    method: 'POST',
+    method: "POST",
     headers: getAuthHeaders(),
     body: JSON.stringify(transactionData),
   });
@@ -33,7 +34,7 @@ export const createTransaction = async (transactionData) => {
 // 获取交易详情
 export const getTransaction = async (id) => {
   const response = await fetch(`${API_BASE_URL}/transactions/${id}`, {
-    method: 'GET',
+    method: "GET",
     headers: getAuthHeaders(),
   });
   return handleResponse(response);
@@ -42,7 +43,7 @@ export const getTransaction = async (id) => {
 // 更新交易
 export const updateTransaction = async (id, transactionData) => {
   const response = await fetch(`${API_BASE_URL}/transactions/${id}`, {
-    method: 'PUT',
+    method: "PUT",
     headers: getAuthHeaders(),
     body: JSON.stringify(transactionData),
   });
@@ -52,7 +53,7 @@ export const updateTransaction = async (id, transactionData) => {
 // 删除交易
 export const deleteTransaction = async (id) => {
   const response = await fetch(`${API_BASE_URL}/transactions/${id}`, {
-    method: 'DELETE',
+    method: "DELETE",
     headers: getAuthHeaders(),
   });
   return handleResponse(response);
@@ -61,30 +62,36 @@ export const deleteTransaction = async (id) => {
 // 搜索交易
 export const searchTransactions = async (searchParams = {}) => {
   const params = new URLSearchParams();
-  
+
   // 添加搜索参数
   Object.entries(searchParams).forEach(([key, value]) => {
-    if (value !== null && value !== undefined && value !== '') {
-      if (key === 'start_date' || key === 'end_date') {
+    if (value !== null && value !== undefined && value !== "") {
+      if (key === "start_date" || key === "end_date") {
         // 日期格式化
-        params.append(key, value instanceof Date ? value.toISOString().split('T')[0] : value);
+        params.append(
+          key,
+          value instanceof Date ? value.toISOString().split("T")[0] : value
+        );
       } else {
         params.append(key, value.toString());
       }
     }
   });
 
-  const response = await fetch(`${API_BASE_URL}/transactions/search?${params}`, {
-    method: 'GET',
-    headers: getAuthHeaders(),
-  });
+  const response = await fetch(
+    `${API_BASE_URL}/transactions/search?${params}`,
+    {
+      method: "GET",
+      headers: getAuthHeaders(),
+    }
+  );
   return handleResponse(response);
 };
 
 // 转账
 export const transfer = async (transferData) => {
   const response = await fetch(`${API_BASE_URL}/transactions/transfer`, {
-    method: 'POST',
+    method: "POST",
     headers: getAuthHeaders(),
     body: JSON.stringify(transferData),
   });
@@ -94,7 +101,7 @@ export const transfer = async (transferData) => {
 // 退款
 export const refund = async (refundData) => {
   const response = await fetch(`${API_BASE_URL}/transactions/refund`, {
-    method: 'POST',
+    method: "POST",
     headers: getAuthHeaders(),
     body: JSON.stringify(refundData),
   });
@@ -103,16 +110,16 @@ export const refund = async (refundData) => {
 
 // 交易类型常量
 export const TRANSACTION_TYPES = {
-  INCOME: 'income',
-  EXPENSE: 'expense',
-  TRANSFER: 'transfer',
+  INCOME: "income",
+  EXPENSE: "expense",
+  TRANSFER: "transfer",
 };
 
 // 交易类型显示名称
 export const TRANSACTION_TYPE_NAMES = {
-  [TRANSACTION_TYPES.INCOME]: '收入',
-  [TRANSACTION_TYPES.EXPENSE]: '支出',
-  [TRANSACTION_TYPES.TRANSFER]: '转账',
+  [TRANSACTION_TYPES.INCOME]: "收入",
+  [TRANSACTION_TYPES.EXPENSE]: "支出",
+  [TRANSACTION_TYPES.TRANSFER]: "转账",
 };
 
 export default {

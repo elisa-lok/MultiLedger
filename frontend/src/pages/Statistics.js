@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button, Select } from "../components/common";
 import { useToast } from "../components/Toast";
 import { TrendChart, CategoryChart } from "../components/charts";
@@ -6,13 +7,18 @@ import exchangeRateService, {
   BASE_CURRENCY,
 } from "../services/exchangeRateService";
 
-// API 基础 URL
+// API base URL
 const API_BASE_URL =
   process.env.REACT_APP_API_URL || "http://localhost:8080/api";
 
 const Statistics = () => {
+  const { t } = useTranslation();
   const { showSuccess, showError } = useToast();
   const [loading, setLoading] = useState(true);
+
+  const getCategoryLabel = (category) => {
+    return t(`categories.${category}`, category);
+  };
   const [statisticsData, setStatisticsData] = useState({
     totalIncome: 0,
     totalExpense: 0,
@@ -41,8 +47,10 @@ const Statistics = () => {
         loadRecentTransactions(),
       ]);
     } catch (error) {
-      console.error("加载统计数据失败:", error);
-      showError("加载统计数据失败: " + error.message);
+      console.error("Failed to load statistics data:", error);
+      showError(
+        t("messages.error.loadFailed", "数据加载失败") + ": " + error.message
+      );
     } finally {
       setLoading(false);
     }
@@ -92,10 +100,10 @@ const Statistics = () => {
       const token = localStorage.getItem("token");
       const { startDate, endDate } = getDateRange();
 
-      // 获取汇率
+      // Get exchange rates
       await exchangeRateService.getExchangeRates();
 
-      // 获取收入统计
+      // Get income statistics
       const incomeResponse = await fetch(
         `${API_BASE_URL}/transactions/search?type=income&start_date=${startDate}&end_date=${endDate}&page_size=1000`,
         {
@@ -106,7 +114,7 @@ const Statistics = () => {
         }
       );
 
-      // 获取支出统计
+      // Get expense statistics
       const expenseResponse = await fetch(
         `${API_BASE_URL}/transactions/search?type=expense&start_date=${startDate}&end_date=${endDate}&page_size=1000`,
         {
@@ -124,7 +132,7 @@ const Statistics = () => {
       if (incomeResponse.ok) {
         const incomeData = await incomeResponse.json();
         const incomeTransactions = incomeData.data || [];
-        // 转换为基础货币后计算总收入
+        // Calculate total income after converting to base currency
         totalIncome = incomeTransactions.reduce((sum, t) => {
           const convertedAmount = exchangeRateService.convertCurrency(
             t.amount || 0,
@@ -139,7 +147,7 @@ const Statistics = () => {
       if (expenseResponse.ok) {
         const expenseData = await expenseResponse.json();
         const expenseTransactions = expenseData.data || [];
-        // 转换为基础货币后计算总支出
+        // Calculate total expense after converting to base currency
         totalExpense = expenseTransactions.reduce((sum, t) => {
           const convertedAmount = exchangeRateService.convertCurrency(
             t.amount || 0,
@@ -185,7 +193,8 @@ const Statistics = () => {
         // 按分类统计（转换为基础货币）
         const categoryGroups = {};
         transactions.forEach((transaction) => {
-          const category = transaction.category || "未分类";
+          const category =
+            transaction.category || t("categories.未分类", "未分类");
           if (!categoryGroups[category]) {
             categoryGroups[category] = {
               name: category,
@@ -305,7 +314,7 @@ const Statistics = () => {
         monthlyTrends,
       }));
     } catch (error) {
-      console.error("加载月度趋势失败:", error);
+      console.error("Failed to load monthly trends:", error);
     }
   };
 
@@ -330,7 +339,7 @@ const Statistics = () => {
         }));
       }
     } catch (error) {
-      console.error("加载最近交易失败:", error);
+      console.error("Failed to load recent transactions:", error);
     }
   };
 
@@ -338,7 +347,7 @@ const Statistics = () => {
     setRefreshing(true);
     await fetchStatisticsData();
     setRefreshing(false);
-    showSuccess("数据已刷新");
+    showSuccess(t("messages.success.dataRefreshed"));
   };
 
   const formatCurrency = (amount, currency = BASE_CURRENCY) => {
@@ -393,10 +402,12 @@ const Statistics = () => {
     <div className="p-6 space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">统计分析</h1>
-          <p className="text-gray-600">查看财务统计和分析</p>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {t("statistics.title")}
+          </h1>
+          <p className="text-gray-600">{t("statistics.subtitle")}</p>
           <p className="text-sm text-blue-600 mt-1">
-            💱 多货币交易已自动转换为人民币统计
+            💱 {t("statistics.multiCurrencyNote")}
           </p>
         </div>
         <div className="flex items-center space-x-3">
@@ -404,10 +415,10 @@ const Statistics = () => {
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value)}
             options={[
-              { value: "7d", label: "最近7天" },
-              { value: "30d", label: "最近30天" },
-              { value: "90d", label: "最近90天" },
-              { value: "1y", label: "最近1年" },
+              { value: "7d", label: t("statistics.periods.last7Days") },
+              { value: "30d", label: t("statistics.periods.last30Days") },
+              { value: "90d", label: t("statistics.periods.last90Days") },
+              { value: "1y", label: t("statistics.periods.lastYear") },
             ]}
           />
           <Button
@@ -416,12 +427,12 @@ const Statistics = () => {
             loading={refreshing}
             disabled={refreshing}
           >
-            🔄 刷新
+            🔄 {t("common.refresh")}
           </Button>
         </div>
       </div>
 
-      {/* 统计概览 */}
+      {/* Statistics overview */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center">
@@ -441,7 +452,9 @@ const Statistics = () => {
               </svg>
             </div>
             <div className="ml-4">
-              <h3 className="text-sm font-medium text-gray-500">总收入</h3>
+              <h3 className="text-sm font-medium text-gray-500">
+                {t("statistics.overview.totalIncome")}
+              </h3>
               <p className="text-2xl font-bold text-green-600">
                 {formatCurrency(statisticsData.totalIncome)}
               </p>
@@ -467,7 +480,9 @@ const Statistics = () => {
               </svg>
             </div>
             <div className="ml-4">
-              <h3 className="text-sm font-medium text-gray-500">总支出</h3>
+              <h3 className="text-sm font-medium text-gray-500">
+                {t("statistics.overview.totalExpense")}
+              </h3>
               <p className="text-2xl font-bold text-red-600">
                 {formatCurrency(statisticsData.totalExpense)}
               </p>
@@ -499,7 +514,9 @@ const Statistics = () => {
               </svg>
             </div>
             <div className="ml-4">
-              <h3 className="text-sm font-medium text-gray-500">净收入</h3>
+              <h3 className="text-sm font-medium text-gray-500">
+                {t("statistics.overview.netIncome")}
+              </h3>
               <p
                 className={`text-2xl font-bold ${
                   statisticsData.netIncome >= 0
@@ -531,7 +548,9 @@ const Statistics = () => {
               </svg>
             </div>
             <div className="ml-4">
-              <h3 className="text-sm font-medium text-gray-500">交易笔数</h3>
+              <h3 className="text-sm font-medium text-gray-500">
+                {t("statistics.overview.transactionCount")}
+              </h3>
               <p className="text-2xl font-bold text-purple-600">
                 {statisticsData.transactionCount}
               </p>
@@ -582,7 +601,9 @@ const Statistics = () => {
                 variant="outline"
                 size="sm"
               >
-                {categoryChartType === "doughnut" ? "📊 柱状图" : "🍩 环形图"}
+                {categoryChartType === "doughnut"
+                  ? `📊 ${t("statistics.charts.barChart")}`
+                  : `🍩 ${t("statistics.charts.doughnutChart")}`}
               </Button>
             </div>
           </div>
@@ -595,9 +616,11 @@ const Statistics = () => {
         </div>
       </div>
 
-      {/* 最近交易 */}
+      {/* Recent transactions */}
       <div className="bg-white rounded-lg shadow p-6">
-        <h3 className="text-lg font-medium text-gray-900 mb-4">最近交易</h3>
+        <h3 className="text-lg font-medium text-gray-900 mb-4">
+          {t("statistics.recentTransactions")}
+        </h3>
         {statisticsData.recentTransactions.length > 0 ? (
           <div className="space-y-3">
             {statisticsData.recentTransactions.map((transaction) => (
@@ -617,7 +640,7 @@ const Statistics = () => {
                   ></div>
                   <div>
                     <p className="font-medium text-gray-900">
-                      {transaction.category}
+                      {getCategoryLabel(transaction.category)}
                     </p>
                     <p className="text-sm text-gray-500">
                       {getTransactionTypeLabel(transaction.type)} •{" "}

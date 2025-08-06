@@ -1,10 +1,10 @@
 import React, { useState, useEffect, createContext, useContext } from "react";
 import { createPortal } from "react-dom";
 
-// Toast上下文
+// Toast context
 const ToastContext = createContext();
 
-// Toast类型
+// Toast types
 export const ToastTypes = {
   SUCCESS: "success",
   ERROR: "error",
@@ -12,16 +12,16 @@ export const ToastTypes = {
   INFO: "info",
 };
 
-// 单个Toast组件
+// Single Toast component
 const ToastItem = ({ toast, onRemove }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
 
   useEffect(() => {
-    // 显示动画
+    // Show animation
     const showTimer = setTimeout(() => setIsVisible(true), 10);
 
-    // 自动移除
+    // Auto remove
     const removeTimer = setTimeout(() => {
       handleRemove();
     }, toast.duration || 5000);
@@ -152,7 +152,7 @@ const ToastItem = ({ toast, onRemove }) => {
   );
 };
 
-// Toast容器组件
+// Toast container component
 const ToastContainer = ({ toasts, onRemove }) => {
   if (toasts.length === 0) return null;
 
@@ -166,7 +166,7 @@ const ToastContainer = ({ toasts, onRemove }) => {
   );
 };
 
-// Toast Provider组件
+// Toast Provider component
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
 
@@ -191,7 +191,7 @@ export const ToastProvider = ({ children }) => {
     setToasts([]);
   };
 
-  // 便捷方法
+  // Convenience methods
   const showSuccess = (message, options = {}) => {
     return addToast({ ...options, type: ToastTypes.SUCCESS, message });
   };
@@ -224,7 +224,7 @@ export const ToastProvider = ({ children }) => {
     showInfo,
   };
 
-  // 设置全局showToast函数
+  // Set global showToast function
   useEffect(() => {
     window.showToast = addToast;
     return () => {
@@ -249,7 +249,7 @@ export const useToast = () => {
   return context;
 };
 
-// 高阶组件
+// Higher-order component
 export const withToast = (Component) => {
   return (props) => {
     const toast = useToast();
