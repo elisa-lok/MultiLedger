@@ -10,65 +10,9 @@ import {
   DEFAULT_AVATARS,
 } from "../services/memberService";
 
-// Utility function to translate member names and related content
-const useMemberNameTranslation = () => {
-  const { t } = useTranslation();
-
-  // Mapping from Chinese member names/roles to English keys
-  const chineseToEnglishKeyMap = {
-    // Common member names
-    管理员: "administrator",
-    用户: "user",
-    访客: "guest",
-    成员: "member",
-    家长: "parent",
-    孩子: "child",
-    配偶: "spouse",
-    父亲: "father",
-    母亲: "mother",
-    儿子: "son",
-    女儿: "daughter",
-    爷爷: "grandfather",
-    奶奶: "grandmother",
-    哥哥: "brother",
-    姐姐: "sister",
-    朋友: "friend",
-    同事: "colleague",
-    // Common variations
-    爸爸: "father",
-    妈妈: "mother",
-    老公: "husband",
-    老婆: "wife",
-    丈夫: "husband",
-    妻子: "wife",
-  };
-
-  const translateMemberName = (memberName) => {
-    if (!memberName) return "";
-
-    // First, try to find English key for Chinese member name
-    const englishKey = chineseToEnglishKeyMap[memberName];
-    if (englishKey) {
-      return t(`members.names.${englishKey}`, memberName);
-    }
-
-    // If it's already an English key, use it directly
-    const translatedName = t(`members.names.${memberName}`, memberName);
-    if (translatedName !== memberName) {
-      return translatedName;
-    }
-
-    // If no translation found, return original name
-    return memberName;
-  };
-
-  return { translateMemberName };
-};
-
 const Members = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useToast();
-  const { translateMemberName } = useMemberNameTranslation();
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -102,7 +46,7 @@ const Members = () => {
     if (
       !window.confirm(
         t("messages.confirm.deleteMember", `确定要删除成员"{{name}}"吗？`, {
-          name: translateMemberName(member.name),
+          name: member.name,
         })
       )
     ) {
@@ -195,7 +139,7 @@ const Members = () => {
 // Member list component
 const MemberList = ({ members, loading, onEdit, onDelete }) => {
   const { t } = useTranslation();
-  const { translateMemberName } = useMemberNameTranslation();
+
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow p-6">
@@ -243,7 +187,7 @@ const MemberList = ({ members, loading, onEdit, onDelete }) => {
                 </div>
                 <div>
                   <h3 className="font-medium text-gray-900">
-                    {translateMemberName(member.name)}
+                    {member.name}
                   </h3>
                   <div className="flex items-center mt-1">
                     <span

@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -31,6 +32,7 @@ const TrendChart = ({
   showExpense = true,
   showNet = true,
 }) => {
+  const { t } = useTranslation();
   const formatCurrency = (value) => {
     return `¥${Number(value).toLocaleString("zh-CN", {
       minimumFractionDigits: 2,
@@ -45,7 +47,7 @@ const TrendChart = ({
 
   if (showIncome) {
     chartData.datasets.push({
-      label: "收入",
+      label: t("transactions.types.income", "收入"),
       data: data.map((item) => item.income),
       borderColor: "rgb(34, 197, 94)",
       backgroundColor: "rgba(34, 197, 94, 0.1)",
@@ -56,7 +58,7 @@ const TrendChart = ({
 
   if (showExpense) {
     chartData.datasets.push({
-      label: "支出",
+      label: t("transactions.types.expense", "支出"),
       data: data.map((item) => item.expense),
       borderColor: "rgb(239, 68, 68)",
       backgroundColor: "rgba(239, 68, 68, 0.1)",
@@ -67,7 +69,7 @@ const TrendChart = ({
 
   if (showNet) {
     chartData.datasets.push({
-      label: "净收入",
+      label: t("statistics.netIncome", "净收入"),
       data: data.map((item) => item.net),
       borderColor: "rgb(59, 130, 246)",
       backgroundColor: "rgba(59, 130, 246, 0.1)",
@@ -129,7 +131,7 @@ const TrendChart = ({
               d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
             />
           </svg>
-          <p>暂无趋势数据</p>
+          <p>{t("statistics.noTrendData", "暂无趋势数据")}</p>
         </div>
       </div>
     );

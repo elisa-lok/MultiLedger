@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useToast } from "../components/Toast";
+import { useCategoryTranslation } from "../hooks/useCategoryTranslation";
 import exchangeRateService, {
   BASE_CURRENCY,
 } from "../services/exchangeRateService";
@@ -9,85 +9,11 @@ import exchangeRateService, {
 const API_BASE_URL =
   process.env.REACT_APP_API_URL || "http://localhost:8080/api";
 
-// Utility function to translate dashboard content
-const useDashboardContentTranslation = () => {
-  const { t } = useTranslation();
 
-  // Mapping from Chinese content to English keys
-  const chineseToEnglishKeyMap = {
-    // Account types
-    现金: "cash",
-    银行卡: "bankCard",
-    信用卡: "creditCard",
-    储蓄账户: "savings",
-    支票账户: "checking",
-    投资账户: "investment",
-
-    // Transaction categories (reuse from categories mapping)
-    工资: "salary",
-    交通: "transport",
-    餐饮: "food",
-    购物: "shopping",
-    娱乐: "entertainment",
-    医疗: "medical",
-    教育: "education",
-    住房: "housing",
-    通讯: "communication",
-    投资: "investment",
-    转账: "transfer",
-    其他: "other",
-    收入: "income",
-    其他收入: "other income",
-    支出: "expense",
-    未分类: "uncategorized",
-
-    // Common variations
-    工资收入: "salary",
-    薪水: "salary",
-    交通费: "transport",
-    出行: "transport",
-    吃饭: "food",
-    用餐: "food",
-    购买: "shopping",
-    消费: "shopping",
-  };
-
-  const translateContent = (content, contentType = "general") => {
-    if (!content) return "";
-
-    // First, try to find English key for Chinese content
-    const englishKey = chineseToEnglishKeyMap[content];
-    if (englishKey) {
-      return t(`dashboard.content.${englishKey}`, content);
-    }
-
-    // Try category-specific translation
-    if (contentType === "category") {
-      const categoryTranslation = t(`categories.names.${content}`, content);
-      if (categoryTranslation !== content) {
-        return categoryTranslation;
-      }
-    }
-
-    // Try account-specific translation
-    if (contentType === "account") {
-      const accountTranslation = t(`accounts.names.${content}`, content);
-      if (accountTranslation !== content) {
-        return accountTranslation;
-      }
-    }
-
-    // If no translation found, return original content
-    return content;
-  };
-
-  return { translateContent };
-};
 
 const Dashboard = () => {
   const { t } = useTranslation();
-  const { showError } = useToast();
-  const { translateContent } = useDashboardContentTranslation();
+  const { getCategoryDisplayName } = useCategoryTranslation();
   const [loading, setLoading] = useState(true);
   const [dashboardData, setDashboardData] = useState({
     totalAssets: 0,
@@ -291,7 +217,7 @@ const Dashboard = () => {
   };
 
   const getCategoryLabel = (category) => {
-    return translateContent(category, "category");
+    return getCategoryDisplayName(category);
   };
 
   if (loading) {

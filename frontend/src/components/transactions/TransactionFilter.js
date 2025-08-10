@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { useCategoryTranslation } from "../../hooks/useCategoryTranslation";
 import { Button, Input, Select } from "../common";
 import {
   TRANSACTION_TYPES,
@@ -14,6 +15,7 @@ const TransactionFilter = ({
   initialFilters = {},
 }) => {
   const { t } = useTranslation();
+  const { getCategoryDisplayName } = useCategoryTranslation();
   const [filters, setFilters] = useState({
     type: "",
     category: "",
@@ -158,8 +160,8 @@ const TransactionFilter = ({
     ...categories.map((category) => ({
       value: category.name,
       label: category.icon
-        ? `${category.icon} ${translateCategoryName(category.name)}`
-        : translateCategoryName(category.name),
+        ? `${category.icon} ${getCategoryDisplayName(category.name)}`
+        : getCategoryDisplayName(category.name),
     })),
   ];
 

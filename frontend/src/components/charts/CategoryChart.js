@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
+import { useCategoryTranslation } from "../../hooks/useCategoryTranslation";
 import {
   Chart as ChartJS,
   ArcElement,
@@ -27,6 +29,8 @@ const CategoryChart = ({
   height = 400,
   maxCategories = 10,
 }) => {
+  const { t } = useTranslation();
+  const { getCategoryDisplayName } = useCategoryTranslation();
   const formatCurrency = (value) => {
     return `¥${Number(value).toLocaleString("zh-CN", {
       minimumFractionDigits: 2,
@@ -65,7 +69,7 @@ const CategoryChart = ({
   };
 
   const chartData = {
-    labels: limitedData.map((item) => item.name),
+    labels: limitedData.map((item) => getCategoryDisplayName(item.name)),
     datasets: [
       {
         data: limitedData.map((item) => item.amount),
@@ -90,7 +94,7 @@ const CategoryChart = ({
                 const value = data.datasets[0].data[i];
                 const category = limitedData[i];
                 return {
-                  text: `${label} (${category.count}笔)`,
+                  text: `${label} (${category.count}${t("common.transactions", "笔")})`,
                   fillStyle: data.datasets[0].backgroundColor[i],
                   strokeStyle: data.datasets[0].borderColor[i],
                   lineWidth: data.datasets[0].borderWidth,
@@ -114,8 +118,8 @@ const CategoryChart = ({
             ).toFixed(1);
             return [
               `${context.label}: ${formatCurrency(context.parsed)}`,
-              `占比: ${percentage}%`,
-              `交易笔数: ${category.count}笔`,
+              `${t("statistics.percentage", "占比")}: ${percentage}%`,
+              `${t("statistics.transactionCount", "交易笔数")}: ${category.count}${t("common.transactions", "笔")}`,
             ];
           },
         },
@@ -153,7 +157,7 @@ const CategoryChart = ({
               d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
             />
           </svg>
-          <p>暂无分类数据</p>
+          <p>{t("statistics.noCategoryData", "暂无分类数据")}</p>
         </div>
       </div>
     );

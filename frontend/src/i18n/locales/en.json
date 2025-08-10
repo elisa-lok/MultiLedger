@@ -35,7 +35,8 @@
     "pageInfo": "Page {{current}} of {{total}}",
     "actions": "Actions",
     "collapse": "Collapse",
-    "pleaseSelect": "Please select..."
+    "pleaseSelect": "Please select...",
+    "transactions": " transactions"
   },
   "navigation": {
     "dashboard": "Dashboard",
@@ -206,6 +207,7 @@
     "noCategories": "No Categories",
     "createFirst": "Create your first category",
     "sortOrder": "Sort Order",
+    "systemCategory": "System",
     "types": {
       "income": "Income Categories",
       "expense": "Expense Categories"
@@ -266,7 +268,27 @@
       "charity": "Charity",
       "taxes": "Taxes",
       "maintenance": "Maintenance",
-      "otherExpenses": "Other Expenses"
+      "otherExpenses": "Other Expenses",
+      "工资": "Salary",
+      "奖金": "Bonus",
+      "兼职": "Part-time Job",
+      "投资收益": "Investment Income",
+      "其他收入": "Other Income",
+      "餐饮": "Food & Dining",
+      "交通": "Transportation",
+      "购物": "Shopping",
+      "娱乐": "Entertainment",
+      "医疗": "Medical",
+      "教育": "Education",
+      "住房": "Housing",
+      "通讯": "Communication",
+      "投资": "Investment",
+      "其他": "Other",
+      "其他支出": "Other Expenses",
+      "转账": "Transfer",
+      "收入": "Income",
+      "支出": "Expense",
+      "未分类": "Uncategorized"
     }
   },
   "statistics": {
@@ -292,7 +314,12 @@
       "last90Days": "Last 90 Days",
       "lastYear": "Last Year"
     },
-    "recentTransactions": "Recent Transactions"
+    "recentTransactions": "Recent Transactions",
+    "netIncome": "Net Income",
+    "percentage": "Percentage",
+    "transactionCount": "Transaction Count",
+    "noCategoryData": "No category data",
+    "noTrendData": "No trend data"
   },
   "members": {
     "title": "Member Management",
@@ -328,27 +355,6 @@
       "createSuccess": "Member created successfully",
       "updateSuccess": "Member updated successfully",
       "deleteSuccess": "Member deleted successfully"
-    },
-    "names": {
-      "administrator": "Administrator",
-      "user": "User",
-      "guest": "Guest",
-      "member": "Member",
-      "parent": "Parent",
-      "child": "Child",
-      "spouse": "Spouse",
-      "father": "Father",
-      "mother": "Mother",
-      "son": "Son",
-      "daughter": "Daughter",
-      "grandfather": "Grandfather",
-      "grandmother": "Grandmother",
-      "brother": "Brother",
-      "sister": "Sister",
-      "friend": "Friend",
-      "colleague": "Colleague",
-      "husband": "Husband",
-      "wife": "Wife"
     }
   },
   "settings": {

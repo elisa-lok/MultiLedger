@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { useCategoryTranslation } from "../hooks/useCategoryTranslation";
 import { Button, Select } from "../components/common";
 import { useToast } from "../components/Toast";
 import { TrendChart, CategoryChart } from "../components/charts";
@@ -14,10 +15,11 @@ const API_BASE_URL =
 const Statistics = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useToast();
+  const { getCategoryDisplayName } = useCategoryTranslation();
   const [loading, setLoading] = useState(true);
 
   const getCategoryLabel = (category) => {
-    return t(`categories.${category}`, category);
+    return getCategoryDisplayName(category);
   };
   const [statisticsData, setStatisticsData] = useState({
     totalIncome: 0,
@@ -299,7 +301,7 @@ const Statistics = () => {
         }
 
         monthlyTrends.push({
-          month: date.toLocaleDateString("zh-CN", {
+          month: date.toLocaleDateString(t("common.locale"), {
             year: "numeric",
             month: "short",
           }),
@@ -370,11 +372,11 @@ const Statistics = () => {
   const getTransactionTypeLabel = (type) => {
     switch (type) {
       case "income":
-        return "收入";
+        return t("transactions.types.income");
       case "expense":
-        return "支出";
+        return t("transactions.types.expense");
       case "transfer":
-        return "转账";
+        return t("transactions.types.transfer");
       default:
         return type;
     }
@@ -564,7 +566,7 @@ const Statistics = () => {
         {/* 月度趋势图表 */}
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-medium text-gray-900">月度趋势</h3>
+            <h3 className="text-lg font-medium text-gray-900">{t("statistics.charts.monthlyTrend")}</h3>
             <div className="flex space-x-2">
               <Button
                 onClick={() =>
@@ -573,7 +575,7 @@ const Statistics = () => {
                 variant="outline"
                 size="sm"
               >
-                {chartType === "line" ? "📊 柱状图" : "📈 折线图"}
+                {chartType === "line" ? `📊 ${t("statistics.charts.barChart")}` : `📈 ${t("statistics.charts.lineChart")}`}
               </Button>
             </div>
           </div>
@@ -590,7 +592,7 @@ const Statistics = () => {
         {/* 分类统计图表 */}
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-medium text-gray-900">分类统计</h3>
+            <h3 className="text-lg font-medium text-gray-900">{t("statistics.charts.categoryStats")}</h3>
             <div className="flex space-x-2">
               <Button
                 onClick={() =>
@@ -644,7 +646,7 @@ const Statistics = () => {
                     </p>
                     <p className="text-sm text-gray-500">
                       {getTransactionTypeLabel(transaction.type)} •{" "}
-                      {new Date(transaction.date).toLocaleDateString("zh-CN")}
+                      {new Date(transaction.date).toLocaleDateString(t("common.locale"))}
                     </p>
                   </div>
                 </div>
@@ -662,7 +664,7 @@ const Statistics = () => {
             ))}
           </div>
         ) : (
-          <p className="text-gray-500 text-center py-8">暂无交易记录</p>
+          <p className="text-gray-500 text-center py-8">{t("transactions.noTransactions")}</p>
         )}
       </div>
     </div>

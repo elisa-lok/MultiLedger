@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { useCategoryTranslation } from "../hooks/useCategoryTranslation";
 import { Button, Input, Select, Modal } from "../components/common";
 import { useToast } from "../components/Toast";
 import {
@@ -90,7 +91,7 @@ const useCategoryNameTranslation = () => {
 const Categories = () => {
   const { t } = useTranslation();
   const { showSuccess, showError } = useToast();
-  const { translateCategoryName } = useCategoryNameTranslation();
+  const { getCategoryDisplayName, isSystemCategory } = useCategoryTranslation();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -126,7 +127,7 @@ const Categories = () => {
     if (
       !window.confirm(
         t("categories.messages.confirmDelete", `确定要删除分类"{{name}}"吗？`, {
-          name: translateCategoryName(category.name),
+          name: getCategoryDisplayName(category.name),
         })
       )
     ) {
@@ -211,7 +212,7 @@ const Categories = () => {
 // Category list component
 const CategoryList = ({ categories, loading, onEdit, onDelete }) => {
   const { t } = useTranslation();
-  const { translateCategoryName } = useCategoryNameTranslation();
+  const { getCategoryDisplayName, isSystemCategory } = useCategoryTranslation();
   if (loading) {
     return (
       <div className="bg-white rounded-lg shadow p-6">
@@ -262,7 +263,12 @@ const CategoryList = ({ categories, loading, onEdit, onDelete }) => {
                 </div>
                 <div>
                   <h3 className="font-medium text-gray-900">
-                    {translateCategoryName(category.name)}
+                    {getCategoryDisplayName(category.name)}
+                    {isSystemCategory(category.name) && (
+                      <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                        {t("categories.systemCategory", "系统")}
+                      </span>
+                    )}
                   </h3>
                   <p className="text-sm text-gray-500">
                     {t("categories.sortOrder", "排序")}: {category.sort_order}

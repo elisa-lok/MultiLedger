@@ -35,7 +35,8 @@
     "pageInfo": "第 {{current}} 页，共 {{total}} 页",
     "actions": "操作",
     "collapse": "收起",
-    "pleaseSelect": "请选择..."
+    "pleaseSelect": "请选择...",
+    "transactions": "笔"
   },
   "navigation": {
     "dashboard": "仪表板",
@@ -206,6 +207,7 @@
     "noCategories": "暂无分类",
     "createFirst": "创建您的第一个分类吧",
     "sortOrder": "排序",
+    "systemCategory": "系统",
     "types": {
       "income": "收入分类",
       "expense": "支出分类"
@@ -266,7 +268,27 @@
       "charity": "慈善",
       "taxes": "税费",
       "maintenance": "维修",
-      "otherExpenses": "其他支出"
+      "otherExpenses": "其他支出",
+      "工资": "工资",
+      "奖金": "奖金",
+      "兼职": "兼职",
+      "投资收益": "投资收益",
+      "其他收入": "其他收入",
+      "餐饮": "餐饮",
+      "交通": "交通",
+      "购物": "购物",
+      "娱乐": "娱乐",
+      "医疗": "医疗",
+      "教育": "教育",
+      "住房": "住房",
+      "通讯": "通讯",
+      "投资": "投资",
+      "其他": "其他",
+      "其他支出": "其他支出",
+      "转账": "转账",
+      "收入": "收入",
+      "支出": "支出",
+      "未分类": "未分类"
     }
   },
   "statistics": {
@@ -292,7 +314,12 @@
       "last90Days": "最近90天",
       "lastYear": "最近1年"
     },
-    "recentTransactions": "最近交易"
+    "recentTransactions": "最近交易",
+    "netIncome": "净收入",
+    "percentage": "占比",
+    "transactionCount": "交易笔数",
+    "noCategoryData": "暂无分类数据",
+    "noTrendData": "暂无趋势数据"
   },
   "members": {
     "title": "成员管理",
@@ -328,27 +355,6 @@
       "createSuccess": "成员创建成功",
       "updateSuccess": "成员更新成功",
       "deleteSuccess": "成员删除成功"
-    },
-    "names": {
-      "administrator": "管理员",
-      "user": "用户",
-      "guest": "访客",
-      "member": "成员",
-      "parent": "家长",
-      "child": "孩子",
-      "spouse": "配偶",
-      "father": "父亲",
-      "mother": "母亲",
-      "son": "儿子",
-      "daughter": "女儿",
-      "grandfather": "爷爷",
-      "grandmother": "奶奶",
-      "brother": "哥哥",
-      "sister": "姐姐",
-      "friend": "朋友",
-      "colleague": "同事",
-      "husband": "丈夫",
-      "wife": "妻子"
     }
   },
   "settings": {

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useCategoryTranslation } from "../../hooks/useCategoryTranslation";
 import { Button } from "../common";
 import { useToast } from "../Toast";
 import {
@@ -7,114 +8,7 @@ import {
   TRANSACTION_TYPE_NAMES,
 } from "../../services/transactionService";
 
-// Utility function to translate transaction content
-const useTransactionContentTranslation = () => {
-  const { t } = useTranslation();
 
-  // Mapping from Chinese content to English keys
-  const chineseToEnglishKeyMap = {
-    // Transaction types (already handled by TRANSACTION_TYPE_NAMES)
-    收入: "income",
-    支出: "expense",
-    转账: "transfer",
-
-    // Categories (reuse from categories mapping)
-    工资: "salary",
-    交通: "transport",
-    餐饮: "food",
-    购物: "shopping",
-    娱乐: "entertainment",
-    医疗: "medical",
-    教育: "education",
-    住房: "housing",
-    通讯: "communication",
-    投资: "investment",
-    转账: "transfer",
-    其他: "other",
-    收入: "income",
-    支出: "expense",
-    未分类: "uncategorized",
-
-    // Member names (reuse from members mapping)
-    管理员: "administrator",
-    用户: "user",
-    访客: "guest",
-    成员: "member",
-    家长: "parent",
-    孩子: "child",
-    配偶: "spouse",
-    父亲: "father",
-    母亲: "mother",
-    儿子: "son",
-    女儿: "daughter",
-    爷爷: "grandfather",
-    奶奶: "grandmother",
-    哥哥: "brother",
-    姐姐: "sister",
-    朋友: "friend",
-    同事: "colleague",
-    丈夫: "husband",
-    妻子: "wife",
-
-    // Account names
-    现金: "cash",
-    银行卡: "bankCard",
-    信用卡: "creditCard",
-    储蓄账户: "savings",
-    支票账户: "checking",
-    投资账户: "investment",
-
-    // Common variations
-    工资收入: "salary",
-    薪水: "salary",
-    交通费: "transport",
-    出行: "transport",
-    吃饭: "food",
-    用餐: "food",
-    购买: "shopping",
-    消费: "shopping",
-    爸爸: "father",
-    妈妈: "mother",
-    老公: "husband",
-    老婆: "wife",
-  };
-
-  const translateContent = (content, contentType = "general") => {
-    if (!content) return "";
-
-    // First, try to find English key for Chinese content
-    const englishKey = chineseToEnglishKeyMap[content];
-    if (englishKey) {
-      switch (contentType) {
-        case "category":
-          return t(`categories.names.${englishKey}`, content);
-        case "member":
-          return t(`members.names.${englishKey}`, content);
-        case "account":
-          return t(`accounts.names.${englishKey}`, content);
-        default:
-          return t(`transactions.content.${englishKey}`, content);
-      }
-    }
-
-    // Try specific content type translation
-    switch (contentType) {
-      case "category":
-        const categoryTranslation = t(`categories.names.${content}`, content);
-        return categoryTranslation !== content ? categoryTranslation : content;
-      case "member":
-        const memberTranslation = t(`members.names.${content}`, content);
-        return memberTranslation !== content ? memberTranslation : content;
-      case "account":
-        const accountTranslation = t(`accounts.names.${content}`, content);
-        return accountTranslation !== content ? accountTranslation : content;
-      default:
-        return content;
-    }
-  };
-
-  return { translateContent };
-};
 
 const TransactionList = ({
   transactions = [],
@@ -123,18 +17,18 @@ const TransactionList = ({
   onRefresh,
 }) => {
   const { t } = useTranslation();
-  const { translateContent } = useTransactionContentTranslation();
+  const { getCategoryDisplayName } = useCategoryTranslation();
 
   const getCategoryLabel = (category) => {
-    return translateContent(category, "category");
+    return getCategoryDisplayName(category);
   };
 
   const getMemberLabel = (memberName) => {
-    return translateContent(memberName, "member");
+    return memberName; // 直接显示原始成员名称
   };
 
   const getAccountLabel = (accountName) => {
-    return translateContent(accountName, "account");
+    return accountName; // 直接显示原始账户名称
   };
 
   const getTransactionTypeLabel = (type) => {

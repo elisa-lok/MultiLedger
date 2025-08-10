@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { useCategoryTranslation } from "../../hooks/useCategoryTranslation";
 import { formatCurrency, getCurrencyFlag } from "../../utils/currency";
 
 const RecentTransactions = ({
@@ -9,9 +10,10 @@ const RecentTransactions = ({
   className = "",
 }) => {
   const { t } = useTranslation();
+  const { getCategoryDisplayName } = useCategoryTranslation();
 
   const getCategoryLabel = (category) => {
-    return t(`categories.${category}`, category);
+    return getCategoryDisplayName(category);
   };
   const getTransactionTypeIcon = (type) => {
     const icons = {
