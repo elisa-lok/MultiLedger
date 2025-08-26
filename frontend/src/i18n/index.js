@@ -31,6 +31,10 @@ i18n
       order: ["localStorage", "navigator", "htmlTag"],
       caches: ["localStorage"],
     },
+
+    // Force reload resources in development
+    load: "languageOnly",
+    cleanCode: true,
   });
 
 export default i18n;

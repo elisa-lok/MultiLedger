@@ -15,6 +15,7 @@ const (
 	TransactionTypeIncome   TransactionType = "income"   // 收入
 	TransactionTypeExpense  TransactionType = "expense"  // 支出
 	TransactionTypeTransfer TransactionType = "transfer" // 转账
+	TransactionTypeRefund   TransactionType = "refund"   // 退款
 )
 
 // Transaction 交易模型
@@ -22,7 +23,7 @@ type Transaction struct {
 	ID           string          `json:"id" gorm:"type:uuid;primary_key;default:gen_random_uuid()"`
 	Amount       float64         `json:"amount" gorm:"type:decimal(15,2);not null" validate:"required,gt=0"`
 	Currency     string          `json:"currency" gorm:"not null;size:3" validate:"required,len=3,uppercase"`
-	Type         TransactionType `json:"type" gorm:"not null;size:50" validate:"required,oneof=income expense transfer"`
+	Type         TransactionType `json:"type" gorm:"not null;size:50" validate:"required,oneof=income expense transfer refund"`
 	Category     string          `json:"category" gorm:"not null;size:255" validate:"required,min=1,max=255"`
 	AccountID    string          `json:"account_id" gorm:"not null;type:uuid" validate:"required"`
 	ToAccountID  *string         `json:"to_account_id,omitempty" gorm:"type:uuid"`
@@ -72,7 +73,7 @@ func (t *Transaction) validate(tx *gorm.DB) error {
 
 	// 验证交易类型
 	validTypes := []TransactionType{
-		TransactionTypeIncome, TransactionTypeExpense, TransactionTypeTransfer,
+		TransactionTypeIncome, TransactionTypeExpense, TransactionTypeTransfer, TransactionTypeRefund,
 	}
 	isValidType := false
 	for _, validType := range validTypes {
@@ -191,7 +192,7 @@ func (t *Transaction) SetTags(tags []string) {
 type TransactionCreateRequest struct {
 	Amount       float64         `json:"amount" validate:"required,gt=0"`
 	Currency     string          `json:"currency" validate:"required,len=3"`
-	Type         TransactionType `json:"type" validate:"required,oneof=income expense transfer"`
+	Type         TransactionType `json:"type" validate:"required,oneof=income expense transfer refund"`
 	Category     string          `json:"category" validate:"required,min=1,max=255"`
 	AccountID    string          `json:"account_id" validate:"required"`
 	ToAccountID  *string         `json:"to_account_id,omitempty"`
@@ -206,7 +207,7 @@ type TransactionCreateRequest struct {
 type TransactionUpdateRequest struct {
 	Amount       *float64         `json:"amount,omitempty" validate:"omitempty,gt=0"`
 	Currency     *string          `json:"currency,omitempty" validate:"omitempty,len=3"`
-	Type         *TransactionType `json:"type,omitempty" validate:"omitempty,oneof=income expense transfer"`
+	Type         *TransactionType `json:"type,omitempty" validate:"omitempty,oneof=income expense transfer refund"`
 	Category     *string          `json:"category,omitempty" validate:"omitempty,min=1,max=255"`
 	AccountID    *string          `json:"account_id,omitempty"`
 	ToAccountID  *string          `json:"to_account_id,omitempty"`

@@ -91,7 +91,7 @@
       "creditCard": "信用卡",
       "savings": "储蓄账户",
       "checking": "支票账户",
-      "investment": "投资账户",
+      "investment": "投资",
       "salary": "工资",
       "transport": "交通",
       "food": "餐饮",
@@ -101,7 +101,6 @@
       "education": "教育",
       "housing": "住房",
       "communication": "通讯",
-      "investment": "投资",
       "transfer": "转账",
       "other": "其他",
       "income": "收入",
@@ -119,7 +118,7 @@
     "initialBalance": "初始余额",
     "currentBalance": "当前余额",
     "description": "描述",
-    "isActive": "启用",
+    "isActive": "活跃",
     "types": {
       "cash": "现金",
       "checking": "支票账户",
@@ -135,7 +134,6 @@
     },
     "noAccounts": "暂无账户",
     "addFirstAccount": "添加您的第一个账户开始使用",
-    "isActive": "活跃",
     "inactive": "非活跃",
     "editAccount": "编辑账户",
     "accountNamePlaceholder": "请输入账户名称",
@@ -180,7 +178,8 @@
     "types": {
       "income": "收入",
       "expense": "支出",
-      "transfer": "转账"
+      "transfer": "转账",
+      "refund": "退款"
     },
     "filters": {
       "allTypes": "所有类型",

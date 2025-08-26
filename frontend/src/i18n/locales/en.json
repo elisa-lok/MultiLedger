@@ -180,7 +180,8 @@
     "types": {
       "income": "Income",
       "expense": "Expense",
-      "transfer": "Transfer"
+      "transfer": "Transfer",
+      "refund": "Refund"
     },
     "filters": {
       "allTypes": "All Types",
@@ -198,7 +199,34 @@
     "maxAmount": "Max Amount",
     "descriptionKeyword": "Description Keyword",
     "searchDescription": "Search description content",
-    "advancedFilter": "Advanced Filter"
+    "advancedFilter": "Advanced Filter",
+    "form": {
+      "addTitle": "Add Transaction",
+      "editTitle": "Edit Transaction",
+      "currency": "Currency",
+      "sourceAccount": "Source Account",
+      "selectCategory": "Select Category",
+      "selectAccount": "Select Account",
+      "selectTargetAccount": "Select Target Account",
+      "selectMember": "Select Member",
+      "loadingAccounts": "Loading accounts...",
+      "noAccounts": "No accounts available",
+      "noMember": "No member specified",
+      "descriptionPlaceholder": "Enter description",
+      "createSuccess": "Transaction created successfully",
+      "updateSuccess": "Transaction updated successfully",
+      "errors": {
+        "invalidAmount": "Please enter a valid amount",
+        "selectType": "Please select transaction type",
+        "selectCategory": "Please select category",
+        "selectAccount": "Please select account",
+        "selectTargetAccount": "Please select target account for transfer",
+        "sameAccount": "Source and target accounts cannot be the same",
+        "selectDate": "Please select date",
+        "loadCategoriesFailed": "Failed to load categories:",
+        "loadMembersFailed": "Failed to load members:"
+      }
+    }
   },
   "categories": {
     "title": "Category Management",

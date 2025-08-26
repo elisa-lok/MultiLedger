@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Button, Input, Select, Modal } from "../common";
 import { useToast } from "../Toast";
 import {
@@ -18,6 +19,7 @@ const TransactionForm = ({
   accountsLoading = false,
   onSuccess,
 }) => {
+  const { t } = useTranslation();
   const { showSuccess, showError } = useToast();
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState([]);
@@ -84,7 +86,7 @@ const TransactionForm = ({
       const response = await getCategories(formData.type, true);
       setCategories(response.data || []);
     } catch (error) {
-      console.error("加载分类失败:", error);
+      console.error(t("transactions.form.errors.loadCategoriesFailed", "加载分类失败:"), error);
     }
   };
 
@@ -93,7 +95,7 @@ const TransactionForm = ({
       const response = await getMembers(true);
       setMembers(response.data || []);
     } catch (error) {
-      console.error("加载成员失败:", error);
+      console.error(t("transactions.form.errors.loadMembersFailed", "加载成员失败:"), error);
     }
   };
 
@@ -127,37 +129,37 @@ const TransactionForm = ({
     const newErrors = {};
 
     if (!formData.amount || parseFloat(formData.amount) <= 0) {
-      newErrors.amount = "请输入有效的金额";
+      newErrors.amount = t("transactions.form.errors.invalidAmount", "请输入有效的金额");
     }
 
     if (!formData.type) {
-      newErrors.type = "请选择交易类型";
+      newErrors.type = t("transactions.form.errors.selectType", "请选择交易类型");
     }
 
     if (!formData.category) {
-      newErrors.category = "请选择分类";
+      newErrors.category = t("transactions.form.errors.selectCategory", "请选择分类");
     }
 
     if (!formData.account_id) {
-      newErrors.account_id = "请选择账户";
+      newErrors.account_id = t("transactions.form.errors.selectAccount", "请选择账户");
     }
 
     if (
       formData.type === TRANSACTION_TYPES.TRANSFER &&
       !formData.to_account_id
     ) {
-      newErrors.to_account_id = "转账时请选择目标账户";
+      newErrors.to_account_id = t("transactions.form.errors.selectTargetAccount", "转账时请选择目标账户");
     }
 
     if (
       formData.type === TRANSACTION_TYPES.TRANSFER &&
       formData.account_id === formData.to_account_id
     ) {
-      newErrors.to_account_id = "源账户和目标账户不能相同";
+      newErrors.to_account_id = t("transactions.form.errors.sameAccount", "源账户和目标账户不能相同");
     }
 
     if (!formData.date) {
-      newErrors.date = "请选择日期";
+      newErrors.date = t("transactions.form.errors.selectDate", "请选择日期");
     }
 
     setErrors(newErrors);
@@ -190,10 +192,10 @@ const TransactionForm = ({
 
       if (transaction) {
         await updateTransaction(transaction.id, submitData);
-        showSuccess("交易更新成功");
+        showSuccess(t("transactions.form.updateSuccess", "交易更新成功"));
       } else {
         await createTransaction(submitData);
-        showSuccess("交易创建成功");
+        showSuccess(t("transactions.form.createSuccess", "交易创建成功"));
       }
 
       onSuccess?.();
@@ -211,7 +213,7 @@ const TransactionForm = ({
           value: account.id,
           label: `${account.name} (${account.currency})`,
         }))
-      : [{ value: "", label: accountsLoading ? "加载中..." : "暂无可用账户" }];
+      : [{ value: "", label: accountsLoading ? t("common.loading", "加载中...") : t("transactions.form.noAccounts", "暂无可用账户") }];
 
   const categoryOptions = categories.map((category) => ({
     value: category.name,
@@ -219,7 +221,7 @@ const TransactionForm = ({
   }));
 
   const memberOptions = [
-    { value: "", label: "无指定成员" },
+    { value: "", label: t("transactions.form.noMember", "无指定成员") },
     ...members.map((member) => ({
       value: member.id,
       label: member.name,
@@ -229,7 +231,7 @@ const TransactionForm = ({
   const typeOptions = Object.entries(TRANSACTION_TYPE_NAMES).map(
     ([value, label]) => ({
       value,
-      label,
+      label: t(`transactions.types.${value}`, label),
     })
   );
 
@@ -237,13 +239,13 @@ const TransactionForm = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={transaction ? "编辑交易" : "添加交易"}
+      title={transaction ? t("transactions.form.editTitle", "编辑交易") : t("transactions.form.addTitle", "添加交易")}
       size="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Select
-            label="交易类型"
+            label={t("transactions.type", "交易类型")}
             name="type"
             value={formData.type}
             onChange={handleChange}
@@ -253,7 +255,7 @@ const TransactionForm = ({
           />
 
           <Input
-            label="金额"
+            label={t("transactions.amount", "金额")}
             type="number"
             name="amount"
             value={formData.amount}
@@ -268,29 +270,29 @@ const TransactionForm = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Select
-            label="分类"
+            label={t("transactions.category", "分类")}
             name="category"
             value={formData.category}
             onChange={handleChange}
             options={categoryOptions}
             required
             error={errors.category}
-            placeholder="请选择分类"
+            placeholder={t("transactions.form.selectCategory", "请选择分类")}
           />
 
           <Select
-            label="货币"
+            label={t("transactions.form.currency", "货币")}
             name="currency"
             value={formData.currency}
             onChange={handleChange}
             options={[
-              { value: "CNY", label: "人民币 (CNY)" },
-              { value: "USD", label: "美元 (USD)" },
-              { value: "EUR", label: "欧元 (EUR)" },
-              { value: "JPY", label: "日元 (JPY)" },
-              { value: "GBP", label: "英镑 (GBP)" },
-              { value: "HKD", label: "港币 (HKD)" },
-              { value: "NZD", label: "纽元 (NZD)" },
+              { value: "CNY", label: t("currencies.CNY", "人民币 (CNY)") },
+              { value: "USD", label: t("currencies.USD", "美元 (USD)") },
+              { value: "EUR", label: t("currencies.EUR", "欧元 (EUR)") },
+              { value: "JPY", label: t("currencies.JPY", "日元 (JPY)") },
+              { value: "GBP", label: t("currencies.GBP", "英镑 (GBP)") },
+              { value: "HKD", label: t("currencies.HKD", "港币 (HKD)") },
+              { value: "NZD", label: t("currencies.NZD", "纽元 (NZD)") },
             ]}
             required
           />
@@ -299,7 +301,9 @@ const TransactionForm = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Select
             label={
-              formData.type === TRANSACTION_TYPES.TRANSFER ? "源账户" : "账户"
+              formData.type === TRANSACTION_TYPES.TRANSFER 
+                ? t("transactions.form.sourceAccount", "源账户") 
+                : t("transactions.account", "账户")
             }
             name="account_id"
             value={formData.account_id}
@@ -307,20 +311,20 @@ const TransactionForm = ({
             options={accountOptions}
             required
             error={errors.account_id}
-            placeholder={accountsLoading ? "加载账户中..." : "请选择账户"}
+            placeholder={accountsLoading ? t("transactions.form.loadingAccounts", "加载账户中...") : t("transactions.form.selectAccount", "请选择账户")}
             disabled={accountsLoading}
           />
 
           {formData.type === TRANSACTION_TYPES.TRANSFER && (
             <Select
-              label="目标账户"
+              label={t("transactions.toAccount", "目标账户")}
               name="to_account_id"
               value={formData.to_account_id}
               onChange={handleChange}
               options={accountOptions}
               required
               error={errors.to_account_id}
-              placeholder={accountsLoading ? "加载账户中..." : "请选择目标账户"}
+              placeholder={accountsLoading ? t("transactions.form.loadingAccounts", "加载账户中...") : t("transactions.form.selectTargetAccount", "请选择目标账户")}
               disabled={accountsLoading}
             />
           )}
@@ -328,7 +332,7 @@ const TransactionForm = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
-            label="日期"
+            label={t("transactions.date", "日期")}
             type="date"
             name="date"
             value={formData.date}
@@ -338,21 +342,21 @@ const TransactionForm = ({
           />
 
           <Select
-            label="成员"
+            label={t("transactions.member", "成员")}
             name="member_id"
             value={formData.member_id}
             onChange={handleChange}
             options={memberOptions}
-            placeholder="请选择成员"
+            placeholder={t("transactions.form.selectMember", "请选择成员")}
           />
         </div>
 
         <Input
-          label="备注"
+          label={t("transactions.description", "备注")}
           name="description"
           value={formData.description}
           onChange={handleChange}
-          placeholder="请输入备注信息"
+          placeholder={t("transactions.form.descriptionPlaceholder", "请输入备注信息")}
           multiline
           rows={3}
         />
@@ -364,10 +368,10 @@ const TransactionForm = ({
             onClick={onClose}
             disabled={loading}
           >
-            取消
+            {t("common.cancel", "取消")}
           </Button>
           <Button type="submit" loading={loading} disabled={loading}>
-            {transaction ? "更新" : "创建"}
+            {transaction ? t("common.update", "更新") : t("common.create", "创建")}
           </Button>
         </div>
       </form>

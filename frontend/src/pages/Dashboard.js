@@ -5,6 +5,7 @@ import exchangeRateService, {
   BASE_CURRENCY,
 } from "../services/exchangeRateService";
 
+
 // API base URL
 const API_BASE_URL =
   process.env.REACT_APP_API_URL || "http://localhost:8080/api";
@@ -253,6 +254,8 @@ const Dashboard = () => {
           🔄 {t("common.refresh", "刷新")}
         </button>
       </div>
+
+
 
       {/* Statistics cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

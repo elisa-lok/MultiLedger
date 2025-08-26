@@ -335,22 +335,11 @@ func (s *TransactionService) Refund(req *models.RefundRequest, userID uint) (*mo
 		}
 	}
 
-	// 确定退款类型（与原交易相反）
-	var refundType models.TransactionType
-	switch originalTransaction.Type {
-	case models.TransactionTypeIncome:
-		refundType = models.TransactionTypeExpense
-	case models.TransactionTypeExpense:
-		refundType = models.TransactionTypeIncome
-	default:
-		return nil, errors.New("转账交易不支持退款")
-	}
-
-	// 创建退款交易
+	// 创建退款交易（统一使用退款类型）
 	createReq := &models.TransactionCreateRequest{
 		Amount:      refundAmount,
 		Currency:    originalTransaction.Currency,
-		Type:        refundType,
+		Type:        models.TransactionTypeRefund,
 		Category:    "退款",
 		AccountID:   originalTransaction.AccountID,
 		Description: fmt.Sprintf("退款: %s - %s", originalTransaction.Description, req.Description),
@@ -375,6 +364,12 @@ func (s *TransactionService) updateAccountBalance(tx *gorm.DB, transaction *mode
 		return tx.Model(&models.Account{}).
 			Where("id = ?", transaction.AccountID).
 			UpdateColumn("balance", gorm.Expr("balance - ?", transaction.Amount)).Error
+
+	case models.TransactionTypeRefund:
+		// 退款：增加账户余额（退回资金）
+		return tx.Model(&models.Account{}).
+			Where("id = ?", transaction.AccountID).
+			UpdateColumn("balance", gorm.Expr("balance + ?", transaction.Amount)).Error
 
 	case models.TransactionTypeTransfer:
 		// 转账：减少源账户余额，增加目标账户余额
@@ -405,6 +400,12 @@ func (s *TransactionService) revertAccountBalance(tx *gorm.DB, transaction *mode
 		return tx.Model(&models.Account{}).
 			Where("id = ?", transaction.AccountID).
 			UpdateColumn("balance", gorm.Expr("balance + ?", transaction.Amount)).Error
+
+	case models.TransactionTypeRefund:
+		// 回滚退款：减少账户余额
+		return tx.Model(&models.Account{}).
+			Where("id = ?", transaction.AccountID).
+			UpdateColumn("balance", gorm.Expr("balance - ?", transaction.Amount)).Error
 
 	case models.TransactionTypeTransfer:
 		// 回滚转账：增加源账户余额，减少目标账户余额
