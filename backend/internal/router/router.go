@@ -3,7 +3,6 @@ package router
 import (
 	"multi-currency-accounting/internal/handlers"
 	"multi-currency-accounting/internal/middleware"
-	"multi-currency-accounting/internal/routes"
 	"multi-currency-accounting/internal/services"
 	"multi-currency-accounting/internal/utils"
 	"time"
@@ -37,7 +36,7 @@ func Setup(db *gorm.DB, logger utils.Logger) *gin.Engine {
 	jwtManager := utils.NewJWTManager("your-secret-key", 24*time.Hour) // TODO: Get key from config
 	cryptoManager := utils.NewCryptoManager("your-crypto-key")         // TODO: Get key from config
 	authService := services.NewAuthService(db, jwtManager, cryptoManager)
-	routes.SetupAuthRoutes(r, authService)
+	setupAuthRoutes(r, authService)
 
 	// Initialize services
 	accountService := services.NewAccountService(db)
@@ -163,4 +162,105 @@ func Setup(db *gorm.DB, logger utils.Logger) *gin.Engine {
 	}
 
 	return r
+}
+
+// setupAuthRoutes sets up authentication routes
+func setupAuthRoutes(router *gin.Engine, authService *services.AuthService) {
+	authHandler := handlers.NewAuthHandler(authService)
+
+	// Public routes (no authentication required)
+	auth := router.Group("/api/auth")
+	{
+		// User registration and login
+		auth.POST("/register", authHandler.Register)
+		auth.POST("/login", authHandler.Login)
+
+		// Password reset
+		auth.POST("/password/reset", authHandler.RequestPasswordReset)
+		auth.POST("/password/reset/confirm", authHandler.ConfirmPasswordReset)
+
+		// Email verification
+		auth.GET("/email/verify/:token", authHandler.VerifyEmail)
+
+		// Token refresh
+		auth.POST("/refresh", authHandler.RefreshToken)
+	}
+
+	// Protected routes (authentication required)
+	authProtected := router.Group("/api/auth")
+	authProtected.Use(middleware.AuthMiddleware(authService))
+	{
+		// User profile
+		authProtected.GET("/profile", authHandler.GetProfile)
+		authProtected.PUT("/profile", authHandler.UpdateProfile)
+
+		// Password change
+		authProtected.POST("/password/change", authHandler.ChangePassword)
+
+		// Logout
+		authProtected.POST("/logout", authHandler.Logout)
+
+		// Token verification
+		authProtected.GET("/verify", authHandler.VerifyToken)
+	}
+
+	// Admin routes
+	adminAuth := router.Group("/api/admin/auth")
+	adminAuth.Use(middleware.AuthMiddleware(authService))
+	adminAuth.Use(middleware.AdminMiddleware())
+	{
+		// User management
+		adminAuth.GET("/users", authHandler.GetUsers)
+		// TODO: Add more admin features
+		// adminAuth.PUT("/users/:id", authHandler.UpdateUser)
+		// adminAuth.DELETE("/users/:id", authHandler.DeleteUser)
+		// adminAuth.POST("/users/:id/activate", authHandler.ActivateUser)
+		// adminAuth.POST("/users/:id/deactivate", authHandler.DeactivateUser)
+	}
+}
+
+// setupBackupRoutes sets up backup routes
+func setupBackupRoutes(router *gin.Engine, backupService *services.BackupService, authService *services.AuthService) {
+	backupHandler := handlers.NewBackupHandler(backupService)
+
+	// Protected backup routes (authentication required)
+	backup := router.Group("/api/backup")
+	backup.Use(middleware.AuthMiddleware(authService))
+	{
+		// Create backup
+		backup.POST("/create", backupHandler.CreateBackup)
+
+		// Restore backup
+		backup.POST("/restore", backupHandler.RestoreBackup)
+
+		// Upload backup file
+		backup.POST("/upload", backupHandler.UploadBackup)
+
+		// Download backup file
+		backup.GET("/download", backupHandler.DownloadBackup)
+
+		// Get backup information
+		backup.GET("/info", backupHandler.GetBackupInfo)
+
+		// List backup files
+		backup.GET("/list", backupHandler.ListBackups)
+
+		// Delete backup file
+		backup.DELETE("/:path", backupHandler.DeleteBackup)
+	}
+
+	// Admin backup routes
+	adminBackup := router.Group("/api/admin/backup")
+	adminBackup.Use(middleware.AuthMiddleware(authService))
+	adminBackup.Use(middleware.AdminMiddleware())
+	{
+		// Admin can create system-wide backup
+		adminBackup.POST("/system/create", backupHandler.CreateBackup)
+
+		// Admin can restore system-wide backup
+		adminBackup.POST("/system/restore", backupHandler.RestoreBackup)
+
+		// Admin can view all backups
+		adminBackup.GET("/system/list", backupHandler.ListBackups)
+	}
 }
