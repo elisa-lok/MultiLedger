@@ -56,25 +56,6 @@ brew services start postgresql
 sudo apt-get install postgresql postgresql-contrib
 sudo systemctl start postgresql
 
-# Windows
-# Download and install PostgreSQL official installer
-```
-
-#### Create Database and User
-
-```bash
-# Connect to PostgreSQL
-psql postgres
-
-# Create user and database
-CREATE USER accounting_user WITH PASSWORD 'accounting_password';
-CREATE DATABASE multi_currency_accounting OWNER accounting_user;
-GRANT ALL PRIVILEGES ON DATABASE multi_currency_accounting TO accounting_user;
-
-# Exit
-\q
-```
-
 ### 3. Backend Setup
 
 #### Install Dependencies
@@ -96,8 +77,8 @@ Edit `.env` file:
 
 ```env
 PORT=8080
-DATABASE_URL=postgres://accounting_user:accounting_password@localhost:5432/multi_currency_accounting?sslmode=disable
-JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+DATABASE_URL=
+JWT_SECRET=
 ENVIRONMENT=development
 
 # Logging configuration
@@ -106,10 +87,6 @@ LOG_FORMAT=text
 LOG_OUTPUT=both
 LOG_FILE_PATH=logs/app.log
 
-# Exchange rate API configuration (optional)
-EXCHANGE_RATE_API_KEY=your-api-key
-FIXER_API_KEY=your-fixer-api-key
-```
 
 #### Run Database Migration
 
@@ -126,32 +103,7 @@ cd frontend
 npm install
 ```
 
-#### Environment Configuration
-
-Create `.env` file:
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` file:
-
-```env
-REACT_APP_API_URL=http://localhost:8080/api
-REACT_APP_ENVIRONMENT=development
-```
-
 ## 🚀 Start the Project
-
-### Method 1: Using Start Script (Recommended)
-
-```bash
-# In project root directory
-chmod +x scripts/start-dev.sh
-./scripts/start-dev.sh
-```
-
-### Method 2: Manual Start
 
 #### Start Backend
 
@@ -171,7 +123,6 @@ npm start
 
 - Frontend Application: http://localhost:3000
 - Backend API: http://localhost:8080
-- API Documentation: http://localhost:8080/swagger (if Swagger is configured)
 
 ## 🧪 Running Tests
 
@@ -182,27 +133,6 @@ cd backend
 go test -v ./...
 ```
 
-### Frontend Tests
-
-```bash
-cd frontend
-npm test
-```
-
-### Integration Tests
-
-```bash
-chmod +x scripts/run_integration_tests.sh
-./scripts/run_integration_tests.sh
-```
-
-## 📊 Performance Monitoring
-
-Visit the following endpoints to check system status:
-
-- Health Check: http://localhost:8080/api/system/health
-- Performance Metrics: http://localhost:8080/api/monitoring/metrics
-- Cache Statistics: http://localhost:8080/api/monitoring/cache/stats
 
 ## 🔧 Development Tools
 
@@ -332,4 +262,3 @@ MultiLedger/
 - `GET /api/statistics/trends` - Trend analysis
 - `GET /api/statistics/categories` - Category statistics
 
-**Happy Coding! 🎉**
