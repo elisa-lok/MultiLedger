@@ -2,11 +2,6 @@
 
 A comprehensive multi-currency accounting system that supports multiple currencies, exchange rate conversion, statistical analysis, and more
 
-<img width="1114" height="741" alt="image" src="https://github.com/user-attachments/assets/e38da34b-b031-49c8-8d61-c89d7df82d97" />
-
-<img width="1021" height="851" alt="image" src="https://github.com/user-attachments/assets/5702e18a-a06b-4383-bd69-e8d50e667ee5" />
-
-
 ## 🚀 Features
 
 ### Backend Features
@@ -31,6 +26,11 @@ A comprehensive multi-currency accounting system that supports multiple currenci
 - ✅ Performance monitoring
 - ✅ Real-time data updates
 - ✅ Chart statistics display
+
+
+<img width="1114" height="741" alt="image" src="https://github.com/user-attachments/assets/e38da34b-b031-49c8-8d61-c89d7df82d97" />
+
+<img width="1021" height="851" alt="image" src="https://github.com/user-attachments/assets/5702e18a-a06b-4383-bd69-e8d50e667ee5" />
 
 ## 📋 System Requirements
 
